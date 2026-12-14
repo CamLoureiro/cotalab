@@ -10,7 +10,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#151514);--card:light-dark(#fff,#1f1f1d);--ink:light-dark(#1b1b1a,#efeeea);--muted:light-dark(#62605b,#a9a69f);--line:light-dark(#dcd9d2,#3a3936);--soft:light-dark(#efede8,#262523);--acc:#e8590c;--warn:light-dark(#9a3412,#fdba74);--warnbg:light-dark(#fff4e8,#33241a)}
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#151514);--card:light-dark(#fff,#1f1f1d);--ink:light-dark(#1b1b1a,#efeeea);--muted:light-dark(#62605b,#a9a69f);--line:light-dark(#dcd9d2,#3a3936);--soft:light-dark(#efede8,#262523);--acc:#e8590c;--acct:light-dark(#c2410c,#e8590c);--accb:#c2410c;--warn:light-dark(#9a3412,#fdba74);--warnbg:light-dark(#fff4e8,#33241a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
@@ -31,7 +31,7 @@ header{background:var(--ink);color:var(--bg);padding:14px 20px}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
 .seg{display:flex;border:1px solid color-mix(in srgb,var(--bg) 35%,transparent);border-radius:8px;overflow:hidden}
 .seg button{background:none;border:0;padding:8px 12px;min-height:40px;cursor:pointer;color:var(--bg)}
-.seg button.on{background:var(--acc);color:#fff;font-weight:700}
+.seg button.on{background:var(--accb);color:#fff;font-weight:700}
 </style>
 <header>
   <div class="top">
@@ -60,12 +60,12 @@ select,input[type=number]{width:100%;min-height:44px;padding:8px 10px;border:1px
 .types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:14px}
 .types button{min-height:64px;border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer;font-weight:700;display:grid;place-items:center;gap:2px;padding:6px}
 .types button svg{width:30px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
-.types button.on{border:2px solid var(--acc);color:var(--acc)}
+.types button.on{border:2px solid var(--acc);color:var(--acct)}
 .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .dim{position:relative}
-.dim input.calc{color:var(--acc);font-weight:700;border-color:var(--acc)}
+.dim input.calc{color:var(--acct);font-weight:700;border-color:var(--acc)}
 input.rec{border-style:dashed!important;color:var(--muted)}
-.dim input.calc::placeholder{color:var(--acc);font-weight:700;opacity:1}
+.dim input.calc::placeholder{color:var(--acct);font-weight:700;opacity:1}
 .dim input.rec::placeholder{color:var(--muted);opacity:1}
 .key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .key span{display:flex;align-items:center;gap:6px}
@@ -112,7 +112,7 @@ input.rec{border-style:dashed!important;color:var(--muted)}
 .sum input:hover,.sum input:focus{border-bottom-color:var(--line)}
 .sum div.r{border-left-style:dashed;border-color:var(--muted)}
 .sum div.r input{color:var(--muted)}
-.sum div.c input{color:var(--acc)}
+.sum div.c input{color:var(--acct)}
 .sumh{font-size:13px;color:var(--muted);margin:10px 0 0}
 .al{display:grid;gap:8px}
 .al p{margin:0;background:var(--warnbg);color:var(--warn);border-radius:8px;padding:10px 12px;font-size:15px}
@@ -150,14 +150,14 @@ td.n{white-space:nowrap}
 
 <style>
 footer{border-top:1px solid var(--line);padding:24px 16px;text-align:center}
-footer a{display:inline-block;background:var(--acc);color:#fff;font-weight:700;padding:12px 20px;border-radius:10px;text-decoration:none;min-height:44px}
+footer a{display:inline-block;background:var(--accb);color:#fff;font-weight:700;padding:12px 20px;border-radius:10px;text-decoration:none;min-height:44px}
 footer p{color:var(--muted);font-size:13px;margin:10px 0 0}
 .modal{position:fixed;inset:0;background:rgb(0 0 0/.45);display:grid;place-items:center;padding:16px;z-index:9}
 .modal>div{background:var(--card);border-radius:14px;padding:22px;max-width:460px;max-height:90vh;overflow:auto;border-top:6px solid var(--acc)}
 .modal h3{font-size:20px;margin-bottom:8px}
 .modal p{margin:0 0 16px}
 .modal ol{margin:0 0 16px;padding-left:20px;display:grid;gap:8px}
-.modal button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 18px;min-height:44px;font-weight:700;cursor:pointer}
+.modal button{background:var(--accb);color:#fff;border:0;border-radius:8px;padding:10px 18px;min-height:44px;font-weight:700;cursor:pointer}
 </style>
 <footer>
   <a href="#" id="fb" data-i="fb">Comentarios / Feedback</a>
