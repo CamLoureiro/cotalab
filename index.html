@@ -12,7 +12,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#151514);--card:light-dark(#fff,#1f1f1d);--ink:light-dark(#1b1b1a,#efeeea);--muted:light-dark(#62605b,#a9a69f);--line:light-dark(#dcd9d2,#3a3936);--soft:light-dark(#efede8,#262523);--acc:#e8590c;--acct:light-dark(#c2410c,#e8590c);--accb:#c2410c;--warn:light-dark(#9a3412,#fdba74);--warnbg:light-dark(#fff4e8,#33241a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;--onacc:#fff;--view1:light-dark(#fdfcfa,#22221f);--view2:light-dark(#e9e6df,#191917);min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.1;margin:0}
 button,select,input{font:inherit;color:inherit}
@@ -31,7 +31,7 @@ header{background:var(--ink);color:var(--bg);padding:14px 20px}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
 .seg{display:flex;border:1px solid color-mix(in srgb,var(--bg) 35%,transparent);border-radius:8px;overflow:hidden}
 .seg button{background:none;border:0;padding:8px 12px;min-height:40px;cursor:pointer;color:var(--bg)}
-.seg button.on{background:var(--accb);color:#fff;font-weight:700}
+.seg button.on{background:var(--accb);color:var(--onacc);font-weight:700}
 </style>
 <header>
   <div class="top">
@@ -78,7 +78,7 @@ input.rec{border-style:dashed!important;color:var(--muted)}
 .hide{display:none!important}
 </style>
 <main>
-<section id="side" class="card">
+<section class="card">
   <div class="key"><span><i></i><span data-i="kU">Tus medidas</span></span><span><i class="c"></i><span data-i="kC">Calculado por CotaLab</span></span><span><i class="r"></i><span data-i="kR">Recomendado por CotaLab</span></span></div>
   <h2 data-i="formT">Tu mueble</h2>
   <div class="types" id="types"></div>
@@ -99,7 +99,7 @@ input.rec{border-style:dashed!important;color:var(--muted)}
 
 <style>
 #stage{display:grid;gap:20px}
-#view{position:relative;height:min(56vh,520px);min-height:300px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(light-dark(#fdfcfa,#22221f),light-dark(#e9e6df,#191917))}
+#view{position:relative;height:min(56vh,520px);min-height:300px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(var(--view1),var(--view2))}
 #view canvas{display:block;touch-action:none}
 #vh{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--muted);background:color-mix(in srgb,var(--card) 80%,transparent);padding:3px 8px;border-radius:6px}
 #vt{position:absolute;left:12px;top:10px;font-weight:700;font-size:15px;background:color-mix(in srgb,var(--card) 85%,transparent);padding:4px 10px;border-radius:6px}
@@ -150,14 +150,14 @@ td.n{white-space:nowrap}
 
 <style>
 footer{border-top:1px solid var(--line);padding:24px 16px;text-align:center}
-footer a{display:inline-block;background:var(--accb);color:#fff;font-weight:700;padding:12px 20px;border-radius:10px;text-decoration:none;min-height:44px}
+footer a{display:inline-block;background:var(--accb);color:var(--onacc);font-weight:700;padding:12px 20px;border-radius:10px;text-decoration:none;min-height:44px}
 footer p{color:var(--muted);font-size:13px;margin:10px 0 0}
 .modal{position:fixed;inset:0;background:rgb(0 0 0/.45);display:grid;place-items:center;padding:16px;z-index:9}
 .modal>div{background:var(--card);border-radius:14px;padding:22px;max-width:460px;max-height:90vh;overflow:auto;border-top:6px solid var(--acc)}
 .modal h3{font-size:20px;margin-bottom:8px}
 .modal p{margin:0 0 16px}
 .modal ol{margin:0 0 16px;padding-left:20px;display:grid;gap:8px}
-.modal button{background:var(--accb);color:#fff;border:0;border-radius:8px;padding:10px 18px;min-height:44px;font-weight:700;cursor:pointer}
+.modal button{background:var(--accb);color:var(--onacc);border:0;border-radius:8px;padding:10px 18px;min-height:44px;font-weight:700;cursor:pointer}
 </style>
 <footer>
   <a href="https://forms.gle/SvssFbhwEJmm4i2h8" target="_blank" rel="noopener" data-i="fb">Comentarios / Feedback</a>
@@ -248,7 +248,7 @@ const SUG = {mesa:{maciza:32,mdf:18,laminado:25,vidrio:10,hierro:3,combi:32},sil
 
 const S = {lang:'es',unit:'mm',theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',type:'mesa',use:'comedor',feat:'bastidor',mat:'combi',wood:'pino',prof:'40x40',thick:null,user:{mesa:{},silla:{},estante:{}},seen:false};
 // Solo se recuerdan idioma, unidades y modo; cada visita arranca con el formulario vacío.
-try{const v=JSON.parse(localStorage.getItem('cotalab')||'null');if(v)for(const k of ['lang','unit','theme'])if(v[k])S[k]=v[k]}catch(e){}
+try{const v=JSON.parse(localStorage.getItem('cotalab')||'null');if(v)for(const k of ['lang','unit','theme'])if(v[k])S[k]=v[k]}catch{}
 
 const $ = id=>document.getElementById(id);
 const t = k=>TX[S.lang][k];
@@ -393,7 +393,7 @@ function update(){
  $('totals').textContent = K.lin? t('tot')((K.lin/1000).toFixed(2).replace('.',S.lang==='es'?',':'.'),Math.ceil(K.lin/(K.iron?6000:2440)),K.iron) : '';
  $('vt').textContent = t(S.type)+' · '+t(S.mat);
  draw(D);
- try{localStorage.setItem('cotalab',JSON.stringify({lang:S.lang,unit:S.unit,theme:S.theme}))}catch(e){}
+ try{localStorage.setItem('cotalab',JSON.stringify({lang:S.lang,unit:S.unit,theme:S.theme}))}catch{}
 }
 
 /* ---------- Eventos ---------- */
@@ -418,7 +418,7 @@ $('unit').onclick=e=>{const b=e.target.closest('button'); if(b){S.unit=b.dataset
 $('theme').onclick=e=>{const b=e.target.closest('button'); if(b){S.theme=b.dataset.v; buildForm();}};
 $('mOk').onclick=()=>$('modal').classList.add('hide');
 $('helpBtn').onclick=()=>{ $('help').classList.remove('hide'); $('hOk').focus(); };
-$('hOk').onclick=()=>{ $('help').classList.add('hide'); try{localStorage.setItem('cotalab-help','1')}catch(e){} };
+$('hOk').onclick=()=>{ $('help').classList.add('hide'); try{localStorage.setItem('cotalab-help','1')}catch{} };
 
 /* ---------- 3D ---------- */
 const view=$('view');
@@ -494,7 +494,7 @@ function resize(){ const w=view.clientWidth,h=view.clientHeight; renderer.setSiz
 new ResizeObserver(resize).observe(view);
 resize();
 buildForm(); fit();
-try{ if(!localStorage.getItem('cotalab-help')) $('helpBtn').click(); }catch(e){ $('helpBtn').click(); }
+try{ if(!localStorage.getItem('cotalab-help')) $('helpBtn').click(); }catch{ $('helpBtn').click(); }
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 (function loop(){ controls.update(); renderer.render(scene,camera); requestAnimationFrame(loop); })();
 }
