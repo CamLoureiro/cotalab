@@ -64,6 +64,8 @@ select,input[type=number]{width:100%;min-height:44px;padding:8px 10px;border:1px
 .dim{position:relative}
 .dim input.calc{color:var(--acc);font-weight:700;border-color:var(--acc)}
 input.rec{border-style:dashed!important;color:var(--muted)}
+.dim input.calc::placeholder{color:var(--acc);font-weight:700;opacity:1}
+.dim input.rec::placeholder{color:var(--muted);opacity:1}
 .key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .key span{display:flex;align-items:center;gap:6px}
 .key i{width:16px;height:16px;border-radius:4px;border:2px solid var(--line);background:var(--card)}
@@ -229,8 +231,9 @@ const PROFS = ['20x20','25x25','30x30','40x40','50x50','20x40','30x50','40x60','
 const THICK = {maciza:[20,25,32,45],mdf:[12,18],laminado:[15,18,25],vidrio:[6,8,10,12],hierro:[2,3],combi:[20,25,32,45]};
 const SUG = {mesa:{maciza:32,mdf:18,laminado:25,vidrio:10,hierro:3,combi:32},silla:{maciza:25,mdf:18,laminado:18,vidrio:10,hierro:2,combi:25},estante:{maciza:25,mdf:18,laminado:18,vidrio:8,hierro:3,combi:25}};
 
-const S = {lang:'es',unit:'mm',theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',type:'mesa',use:'comedor',feat:'bastidor',mat:'combi',wood:'pino',prof:'40x40',thick:null,user:{mesa:{w:1600,h:750},silla:{sh:450},estante:{w:900}},seen:false};
-try{const v=JSON.parse(localStorage.getItem('cotalab')||'null');if(v)Object.assign(S,v,{seen:false})}catch(e){}
+const S = {lang:'es',unit:'mm',theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',type:'mesa',use:'comedor',feat:'bastidor',mat:'combi',wood:'pino',prof:'40x40',thick:null,user:{mesa:{},silla:{},estante:{}},seen:false};
+// Solo se recuerdan idioma, unidades y modo; cada visita arranca con el formulario vacío.
+try{const v=JSON.parse(localStorage.getItem('cotalab')||'null');if(v)for(const k of ['lang','unit','theme'])if(v[k])S[k]=v[k]}catch(e){}
 
 const $ = id=>document.getElementById(id);
 const t = k=>TX[S.lang][k];
@@ -349,7 +352,9 @@ function update(){
  T.dims.forEach(k=>{
   const inp = $('d_'+k), si = $('s_'+k); if(!inp) return;
   const isC = C.has(k), isR = R.has(k);
-  for(const el of [inp,si]) if(el&&document.activeElement!==el) el.value = shown(D[k]);
+  // En el formulario, lo calculado o recomendado se muestra como sugerencia: el campo queda libre para escribir.
+  if(document.activeElement!==inp){ inp.value = u[k]!=null?shown(u[k]):''; inp.placeholder = shown(D[k]); }
+  if(si&&document.activeElement!==si) si.value = shown(D[k]);
   inp.classList.toggle('calc',isC); inp.classList.toggle('rec',isR);
   if(si){ si.parentElement.className = isC?'c':isR?'r':''; si.disabled = S.type==='silla'&&k==='th'&&S.feat==='sinresp'; }
   const [lo,hi] = RANGE[S.type][k], bad = u[k]!=null&&(u[k]<lo||u[k]>hi);
@@ -372,7 +377,7 @@ function update(){
  $('totals').textContent = K.lin? t('tot')((K.lin/1000).toFixed(2).replace('.',S.lang==='es'?',':'.'),Math.ceil(K.lin/6000),K.iron?t('profW'):t('lathW')) : '';
  $('vt').textContent = t(S.type)+' · '+t(S.mat);
  draw(D);
- try{const {seen,...save}=S;localStorage.setItem('cotalab',JSON.stringify(save))}catch(e){}
+ try{localStorage.setItem('cotalab',JSON.stringify({lang:S.lang,unit:S.unit,theme:S.theme}))}catch(e){}
 }
 
 /* ---------- Eventos ---------- */
