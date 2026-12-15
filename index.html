@@ -19,6 +19,16 @@ button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>
+// Google Analytics solo en la web publicada, para no contar pruebas ni borradores.
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+if(location.hostname==='camloureiro.github.io'){
+ const s=document.createElement('script'); s.async=true; s.src='https://www.googletagmanager.com/gtag/js?id=G-WZ2HZ4ENPH'; document.head.append(s);
+ gtag('js',new Date());
+ gtag('config','G-WZ2HZ4ENPH',{allow_google_signals:false,allow_ad_personalization_signals:false});
+}
+</script>
 </head>
 <body>
 
@@ -155,8 +165,9 @@ td.n{white-space:nowrap}
 
 <style>
 footer{border-top:1px solid var(--line);padding:24px 16px;text-align:center}
-footer a{display:inline-block;background:var(--accb);color:var(--onacc);font-weight:700;padding:12px 20px;border-radius:10px;text-decoration:none;min-height:44px}
+footer>a{display:inline-block;background:var(--accb);color:var(--onacc);font-weight:700;padding:12px 20px;border-radius:10px;text-decoration:none;min-height:44px}
 footer p{color:var(--muted);font-size:13px;margin:10px 0 0}
+footer p a{color:inherit}
 .modal{position:fixed;inset:0;background:rgb(0 0 0/.45);display:grid;place-items:center;padding:16px;z-index:9}
 .modal>div{background:var(--card);border-radius:14px;padding:22px;max-width:460px;max-height:90vh;overflow:auto;border-top:6px solid var(--acc)}
 .modal h3{font-size:20px;margin-bottom:8px}
@@ -167,6 +178,7 @@ footer p{color:var(--muted);font-size:13px;margin:10px 0 0}
 <footer>
   <a href="https://forms.gle/SvssFbhwEJmm4i2h8" target="_blank" rel="noopener" data-i="fb">Comentarios / Feedback</a>
   <p data-i="fbNote">Contanos qué te pareció. Te lleva menos de 2 minutos.</p>
+  <p><span data-i="priv">Usamos Google Analytics y cookies para saber cómo se usa CotaLab. No guardamos datos personales.</span> <a href="https://www.google.com/policies/privacy/partners/" target="_blank" rel="noopener" data-i="privL">Cómo usa Google estos datos</a></p>
 </footer>
 <div id="help" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="hT"><div>
   <h3 id="hT" data-i="hT">Cómo se usa CotaLab</h3>
@@ -198,7 +210,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 {
 /* ---------- Textos ---------- */
 const TX = {
- es:{tagline:'Diseñá tu mueble a medida. Cargá dos medidas, CotaLab calcula el resto.',light:'Modo claro',dark:'Modo oscuro',formT:'Tu mueble',unitL:'Unidad de medida',useL:'Uso (opcional)',featL:'Características',strL:'Material estructural',strS:'Patas, bastidor y ménsulas.',surL:'Material superficie',surS:'Tapa, asiento o tabla.',same:'El mismo que el estructural',woodL:'Tipo de madera',profL:'Perfil de hierro',profS:'Caño estructural de 1,6 mm de espesor',thickL:'Espesor',dimsL:'Medidas',drag:'Arrastrá para girar · pellizcá o usá la rueda para acercar',v3d:'Vista 3D',vSide:'De costado',vLow:'Desde abajo',resT:'Medidas finales',kU:'Tus medidas',kC:'Calculado por CotaLab',kR:'Recomendado por CotaLab',sumH:'Podés ajustar cualquier medida desde acá: el modelo y la lista se actualizan.',alT:'Avisos',cutT:'Lista de materiales',cPiece:'Pieza',cMat:'Material',cQty:'Cant.',cSize:'Medida',cutNote:'Medidas orientativas, con cortes a 90°. Revisalas con la maderera o el herrero antes de cortar.',fb:'Comentarios / Feedback',fbNote:'Contanos qué te pareció. Te lleva menos de 2 minutos.',mT:'Antes de construir',mP:'Las medidas y los avisos de CotaLab son orientativos. La decisión final y la responsabilidad sobre el mueble son tuyas.',mAl:'En “Avisos” vas a ver las soluciones que te propone CotaLab.',mOk:'Entendido',helpB:'¿Cómo se usa?',hT:'Cómo se usa CotaLab',h1:'Elegí el mueble: mesa, silla o estante.',h2:'Elegí el material estructural y, si querés, otro para la superficie. CotaLab te sugiere el espesor y lo podés cambiar.',h3:'Si querés, elegí las características y el uso.',h4:'Cargá al menos dos medidas (en el estante alcanza con una). Las que dejes vacías se completan solas.',h5:'Mirá los colores: tus medidas en color normal, lo calculado en naranja y lo recomendado en gris con borde punteado.',h6:'Debajo vas a ver el modelo 3D, los avisos y la lista de materiales. Podés ajustar cualquier medida desde “Medidas finales”.',hN:'Las medidas son orientativas: revisalas antes de cortar.',hOk:'Empezar',
+ es:{tagline:'Diseñá tu mueble a medida. Cargá dos medidas, CotaLab calcula el resto.',light:'Modo claro',dark:'Modo oscuro',formT:'Tu mueble',unitL:'Unidad de medida',useL:'Uso (opcional)',featL:'Características',strL:'Material estructural',strS:'Patas, bastidor y ménsulas.',surL:'Material superficie',surS:'Tapa, asiento o tabla.',same:'El mismo que el estructural',woodL:'Tipo de madera',profL:'Perfil de hierro',profS:'Caño estructural de 1,6 mm de espesor',thickL:'Espesor',dimsL:'Medidas',drag:'Arrastrá para girar · pellizcá o usá la rueda para acercar',v3d:'Vista 3D',vSide:'De costado',vLow:'Desde abajo',resT:'Medidas finales',kU:'Tus medidas',kC:'Calculado por CotaLab',kR:'Recomendado por CotaLab',sumH:'Podés ajustar cualquier medida desde acá: el modelo y la lista se actualizan.',alT:'Avisos',cutT:'Lista de materiales',cPiece:'Pieza',cMat:'Material',cQty:'Cant.',cSize:'Medida',cutNote:'Medidas orientativas, con cortes a 90°. Revisalas con la maderera o el herrero antes de cortar.',fb:'Comentarios / Feedback',fbNote:'Contanos qué te pareció. Te lleva menos de 2 minutos.',priv:'Usamos Google Analytics y cookies para saber cómo se usa CotaLab. No guardamos datos personales.',privL:'Cómo usa Google estos datos',mT:'Antes de construir',mP:'Las medidas y los avisos de CotaLab son orientativos. La decisión final y la responsabilidad sobre el mueble son tuyas.',mAl:'En “Avisos” vas a ver las soluciones que te propone CotaLab.',mOk:'Entendido',helpB:'¿Cómo se usa?',hT:'Cómo se usa CotaLab',h1:'Elegí el mueble: mesa, silla o estante.',h2:'Elegí el material estructural y, si querés, otro para la superficie. CotaLab te sugiere el espesor y lo podés cambiar.',h3:'Si querés, elegí las características y el uso.',h4:'Cargá al menos dos medidas (en el estante alcanza con una). Las que dejes vacías se completan solas.',h5:'Mirá los colores: tus medidas en color normal, lo calculado en naranja y lo recomendado en gris con borde punteado.',h6:'Debajo vas a ver el modelo 3D, los avisos y la lista de materiales. Podés ajustar cualquier medida desde “Medidas finales”.',hN:'Las medidas son orientativas: revisalas antes de cortar.',hOk:'Empezar',
   mesa:'Mesa',silla:'Silla',estante:'Estante',none:'Sin especificar',
   comedor:'Comedor',escritorio:'Escritorio',pie:'Trabajar de pie',bar:'Mesa alta tipo bar',ratona:'Mesa ratona',barra:'Banqueta de barra',libros:'Libros',objetos:'Objetos y adornos',cocina:'Cocina',
   bastidor:'Con bastidor bajo la tapa',sinbastidor:'Sin bastidor',conresp:'Con respaldo',sinresp:'Sin respaldo (banqueta)',mensulas:'Soporte en L (2 ménsulas)',flotante:'Flotante (herraje oculto)',
@@ -219,7 +231,7 @@ const TX = {
   pTop:'Tapa',pLeg:'Pata',pApL:'Bastidor, lado largo',pApS:'Bastidor, lado corto',pSeat:'Asiento',pFL:'Pata delantera',pBL:'Pata trasera',pSt:'Travesaño',pBack:'Respaldo',pBoard:'Tabla',pBr:'Ménsula',pHid:'Herraje para estante flotante',
   post:'Listón de pino 2"x2"',lath:'Listón 80 x 20',bar32:'Planchuela 32 x 5',glassT:'Vidrio templado',sheet:'Chapa',
   tot:(m,b,iron)=>`Total aproximado de ${iron?'perfil':'listón'}: ${m} m (${b} ${iron?(b===1?'barra':'barras')+' de 6 m':(b===1?'listón':'listones')+' de 2,44 m'}).`},
- en:{tagline:'Design your furniture to size. Enter two measurements, CotaLab works out the rest.',light:'Light mode',dark:'Dark mode',formT:'Your furniture',unitL:'Unit',useL:'Use (optional)',featL:'Features',strL:'Structural material',strS:'Legs, frame and brackets.',surL:'Surface material',surS:'Top, seat or board.',same:'Same as structural',woodL:'Wood type',profL:'Steel profile',profS:'Structural tube, 1.6 mm wall',thickL:'Thickness',dimsL:'Measurements',drag:'Drag to rotate · pinch or scroll to zoom',v3d:'3D view',vSide:'Side view',vLow:'From below',resT:'Final measurements',kU:'Your measurements',kC:'Calculated by CotaLab',kR:'Recommended by CotaLab',sumH:'You can adjust any measurement here: the model and the list update.',alT:'Warnings',cutT:'Materials list',cPiece:'Piece',cMat:'Material',cQty:'Qty',cSize:'Size',cutNote:'Approximate sizes, with 90° cuts. Check them with the timber yard or the metalworker before cutting.',fb:'Comments / Feedback',fbNote:'Tell us what you think. It takes less than 2 minutes.',mT:'Before you build',mP:'CotaLab measurements and warnings are a guide. The final decision and the responsibility for the furniture are yours.',mAl:'In “Warnings” you will find the solutions CotaLab suggests.',mOk:'Got it',helpB:'How to use',hT:'How to use CotaLab',h1:'Pick the furniture: table, chair or shelf.',h2:'Pick the structural material and, if you want, another one for the surface. CotaLab suggests a thickness you can change.',h3:'If you want, pick the features and the use.',h4:'Enter at least two measurements (one is enough for the shelf). Empty ones are filled in for you.',h5:'Check the colours: your measurements in the normal colour, calculated in orange and recommended in grey with a dashed border.',h6:'Below you will see the 3D model, the warnings and the materials list. You can adjust any measurement from “Final measurements”.',hN:'Measurements are a guide: check them before cutting.',hOk:'Start',
+ en:{tagline:'Design your furniture to size. Enter two measurements, CotaLab works out the rest.',light:'Light mode',dark:'Dark mode',formT:'Your furniture',unitL:'Unit',useL:'Use (optional)',featL:'Features',strL:'Structural material',strS:'Legs, frame and brackets.',surL:'Surface material',surS:'Top, seat or board.',same:'Same as structural',woodL:'Wood type',profL:'Steel profile',profS:'Structural tube, 1.6 mm wall',thickL:'Thickness',dimsL:'Measurements',drag:'Drag to rotate · pinch or scroll to zoom',v3d:'3D view',vSide:'Side view',vLow:'From below',resT:'Final measurements',kU:'Your measurements',kC:'Calculated by CotaLab',kR:'Recommended by CotaLab',sumH:'You can adjust any measurement here: the model and the list update.',alT:'Warnings',cutT:'Materials list',cPiece:'Piece',cMat:'Material',cQty:'Qty',cSize:'Size',cutNote:'Approximate sizes, with 90° cuts. Check them with the timber yard or the metalworker before cutting.',fb:'Comments / Feedback',fbNote:'Tell us what you think. It takes less than 2 minutes.',priv:'We use Google Analytics and cookies to see how CotaLab is used. We do not store personal data.',privL:'How Google uses this data',mT:'Before you build',mP:'CotaLab measurements and warnings are a guide. The final decision and the responsibility for the furniture are yours.',mAl:'In “Warnings” you will find the solutions CotaLab suggests.',mOk:'Got it',helpB:'How to use',hT:'How to use CotaLab',h1:'Pick the furniture: table, chair or shelf.',h2:'Pick the structural material and, if you want, another one for the surface. CotaLab suggests a thickness you can change.',h3:'If you want, pick the features and the use.',h4:'Enter at least two measurements (one is enough for the shelf). Empty ones are filled in for you.',h5:'Check the colours: your measurements in the normal colour, calculated in orange and recommended in grey with a dashed border.',h6:'Below you will see the 3D model, the warnings and the materials list. You can adjust any measurement from “Final measurements”.',hN:'Measurements are a guide: check them before cutting.',hOk:'Start',
   mesa:'Table',silla:'Chair',estante:'Shelf',none:'Not specified',
   comedor:'Dining',escritorio:'Desk',pie:'Standing desk',bar:'Bar table',ratona:'Coffee table',barra:'Bar stool',libros:'Books',objetos:'Objects and decor',cocina:'Kitchen',
   bastidor:'With frame under the top',sinbastidor:'No frame',conresp:'With backrest',sinresp:'No backrest (stool)',mensulas:'L brackets (2)',flotante:'Floating (hidden fixing)',
@@ -257,7 +269,7 @@ const PROFS = ['20x20','25x25','30x30','40x40','50x50','20x40','30x50','40x60','
 const THICK = {maciza:[20,25,32,45],mdf:[12,18],laminado:[15,18,25],vidrio:[6,8,10,12],hierro:[2,3]};
 const SUG = {mesa:{maciza:32,mdf:18,laminado:25,vidrio:10,hierro:3},silla:{maciza:25,mdf:18,laminado:18,vidrio:10,hierro:2},estante:{maciza:25,mdf:18,laminado:18,vidrio:8,hierro:3}};
 
-const S = {lang:'es',unit:'mm',theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',type:'mesa',use:'comedor',feat:'bastidor',str:'hierro',sur:'maciza',wood:'pino',prof:'40x40',thick:null,user:{mesa:{},silla:{},estante:{}},seen:false};
+const S = {lang:'es',unit:'mm',theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',type:'mesa',use:'comedor',feat:'bastidor',str:'hierro',sur:'maciza',wood:'pino',prof:'40x40',thick:null,user:{mesa:{},silla:{},estante:{}},seen:false,need:true};
 // Solo se recuerdan idioma, unidades y modo; cada visita arranca con el formulario vacío.
 try{const v=JSON.parse(localStorage.getItem('cotalab')||'null');if(v)for(const k of ['lang','unit','theme'])if(v[k])S[k]=v[k]}catch{}
 
@@ -395,6 +407,8 @@ function update(){
   if(S.type==='silla'&&k==='th') inp.disabled = S.feat==='sinresp';
  });
  const need = given<T.min; $('need').classList.toggle('hide',!need); if(need) $('need').textContent = t('need')(T.min);
+ if(!need&&S.need) gtag('event','calculo_completado',{mueble:S.type,material_estructural:S.str,material_superficie:surf()});
+ S.need = need;
 
  const seats = S.type==='mesa'&&(S.use==='comedor'||!S.use);
  $('seatBox').classList.toggle('hide',!seats);
@@ -435,6 +449,7 @@ $('lang').onclick=e=>{const b=e.target.closest('button'); if(b){S.lang=b.dataset
 $('unit').onclick=e=>{const b=e.target.closest('button'); if(b){S.unit=b.dataset.v; buildForm();}};
 $('theme').onclick=e=>{const b=e.target.closest('button'); if(b){S.theme=b.dataset.v; buildForm();}};
 $('mOk').onclick=()=>$('modal').classList.add('hide');
+document.querySelector('footer>a').addEventListener('click',()=>gtag('event','clic_feedback'));
 $('helpBtn').onclick=()=>{ $('help').classList.remove('hide'); $('hOk').focus(); };
 $('hOk').onclick=()=>{ $('help').classList.add('hide'); try{localStorage.setItem('cotalab-help','1')}catch{} };
 
@@ -529,7 +544,8 @@ function fit(view='iso',suave=false){
  if(!suave){ camera.position.copy(pos); controls.target.copy(ctr); controls.update(); return; }
  camAnim={p0:camera.position.clone(),p1:pos,t0:controls.target.clone(),t1:ctr,s:performance.now()};
 }
-$('views').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) fit(b.dataset.v,true);});
+$('views').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; fit(b.dataset.v,true); gtag('event','render_visto',{vista:b.dataset.v});});
+new IntersectionObserver((es,o)=>{ if(es[0].isIntersecting){ gtag('event','render_visto',{vista:'inicial',mueble:S.type}); o.disconnect(); } },{threshold:.5}).observe(view);
 function resize(){ const w=view.clientWidth,h=view.clientHeight; renderer.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(view);
 resize();
