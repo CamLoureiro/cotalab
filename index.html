@@ -85,7 +85,8 @@ input.rec{border-style:dashed!important;color:var(--muted)}
   <div class="types" id="types"></div>
   <div class="f"><span class="lab" data-i="unitL">Unidad de medida</span><div class="seg" id="unit"><button data-v="mm" class="on">mm</button><button data-v="cm">cm</button></div></div>
 
-  <div class="f"><label for="mat" data-i="matL">Material</label><select id="mat"></select></div>
+  <div class="f"><label for="str" data-i="strL">Material estructural</label><select id="str"></select><small data-i="strS">Patas, bastidor y ménsulas.</small></div>
+  <div class="f"><label for="sur" data-i="surL">Material superficie</label><select id="sur"></select><small data-i="surS">Tapa, asiento o tabla.</small></div>
   <div class="f" id="woodF"><label for="wood" data-i="woodL">Tipo de madera</label><select id="wood"></select></div>
   <div class="f" id="profF"><label for="prof" data-i="profL">Perfil de hierro</label><select id="prof"></select><small data-i="profS">Caño estructural de 1,6 mm de espesor</small></div>
   <div class="f"><label for="thick" data-i="thickL">Espesor</label><select id="thick"></select><small id="thickS"></small></div>
@@ -171,7 +172,7 @@ footer p{color:var(--muted);font-size:13px;margin:10px 0 0}
   <h3 id="hT" data-i="hT">Cómo se usa CotaLab</h3>
   <ol>
     <li data-i="h1">Elegí el mueble: mesa, silla o estante.</li>
-    <li data-i="h2">Elegí el material. CotaLab te sugiere el espesor y lo podés cambiar.</li>
+    <li data-i="h2">Elegí el material estructural y, si querés, otro para la superficie. CotaLab te sugiere el espesor y lo podés cambiar.</li>
     <li data-i="h3">Si querés, elegí las características y el uso.</li>
     <li data-i="h4">Cargá al menos dos medidas (en el estante alcanza con una). Las que dejes vacías se completan solas.</li>
     <li data-i="h5">Mirá los colores: tus medidas en color normal, lo calculado en naranja y lo recomendado en gris con borde punteado.</li>
@@ -197,11 +198,11 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 {
 /* ---------- Textos ---------- */
 const TX = {
- es:{tagline:'Diseñá tu mueble a medida. Cargá dos medidas, CotaLab calcula el resto.',light:'Modo claro',dark:'Modo oscuro',formT:'Tu mueble',unitL:'Unidad de medida',useL:'Uso (opcional)',featL:'Características',matL:'Material',woodL:'Tipo de madera',profL:'Perfil de hierro',profS:'Caño estructural de 1,6 mm de espesor',thickL:'Espesor',dimsL:'Medidas',drag:'Arrastrá para girar · pellizcá o usá la rueda para acercar',v3d:'Vista 3D',vSide:'De costado',vLow:'Desde abajo',resT:'Medidas finales',kU:'Tus medidas',kC:'Calculado por CotaLab',kR:'Recomendado por CotaLab',sumH:'Podés ajustar cualquier medida desde acá: el modelo y la lista se actualizan.',alT:'Avisos',cutT:'Lista de materiales',cPiece:'Pieza',cMat:'Material',cQty:'Cant.',cSize:'Medida',cutNote:'Medidas orientativas, con cortes a 90°. Revisalas con la maderera o el herrero antes de cortar.',fb:'Comentarios / Feedback',fbNote:'Contanos qué te pareció. Te lleva menos de 2 minutos.',mT:'Antes de construir',mP:'Las medidas y los avisos de CotaLab son orientativos. La decisión final y la responsabilidad sobre el mueble son tuyas.',mAl:'En “Avisos” vas a ver las soluciones que te propone CotaLab.',mOk:'Entendido',helpB:'¿Cómo se usa?',hT:'Cómo se usa CotaLab',h1:'Elegí el mueble: mesa, silla o estante.',h2:'Elegí el material. CotaLab te sugiere el espesor y lo podés cambiar.',h3:'Si querés, elegí las características y el uso.',h4:'Cargá al menos dos medidas (en el estante alcanza con una). Las que dejes vacías se completan solas.',h5:'Mirá los colores: tus medidas en color normal, lo calculado en naranja y lo recomendado en gris con borde punteado.',h6:'Debajo vas a ver el modelo 3D, los avisos y la lista de materiales. Podés ajustar cualquier medida desde “Medidas finales”.',hN:'Las medidas son orientativas: revisalas antes de cortar.',hOk:'Empezar',
+ es:{tagline:'Diseñá tu mueble a medida. Cargá dos medidas, CotaLab calcula el resto.',light:'Modo claro',dark:'Modo oscuro',formT:'Tu mueble',unitL:'Unidad de medida',useL:'Uso (opcional)',featL:'Características',strL:'Material estructural',strS:'Patas, bastidor y ménsulas.',surL:'Material superficie',surS:'Tapa, asiento o tabla.',same:'El mismo que el estructural',woodL:'Tipo de madera',profL:'Perfil de hierro',profS:'Caño estructural de 1,6 mm de espesor',thickL:'Espesor',dimsL:'Medidas',drag:'Arrastrá para girar · pellizcá o usá la rueda para acercar',v3d:'Vista 3D',vSide:'De costado',vLow:'Desde abajo',resT:'Medidas finales',kU:'Tus medidas',kC:'Calculado por CotaLab',kR:'Recomendado por CotaLab',sumH:'Podés ajustar cualquier medida desde acá: el modelo y la lista se actualizan.',alT:'Avisos',cutT:'Lista de materiales',cPiece:'Pieza',cMat:'Material',cQty:'Cant.',cSize:'Medida',cutNote:'Medidas orientativas, con cortes a 90°. Revisalas con la maderera o el herrero antes de cortar.',fb:'Comentarios / Feedback',fbNote:'Contanos qué te pareció. Te lleva menos de 2 minutos.',mT:'Antes de construir',mP:'Las medidas y los avisos de CotaLab son orientativos. La decisión final y la responsabilidad sobre el mueble son tuyas.',mAl:'En “Avisos” vas a ver las soluciones que te propone CotaLab.',mOk:'Entendido',helpB:'¿Cómo se usa?',hT:'Cómo se usa CotaLab',h1:'Elegí el mueble: mesa, silla o estante.',h2:'Elegí el material estructural y, si querés, otro para la superficie. CotaLab te sugiere el espesor y lo podés cambiar.',h3:'Si querés, elegí las características y el uso.',h4:'Cargá al menos dos medidas (en el estante alcanza con una). Las que dejes vacías se completan solas.',h5:'Mirá los colores: tus medidas en color normal, lo calculado en naranja y lo recomendado en gris con borde punteado.',h6:'Debajo vas a ver el modelo 3D, los avisos y la lista de materiales. Podés ajustar cualquier medida desde “Medidas finales”.',hN:'Las medidas son orientativas: revisalas antes de cortar.',hOk:'Empezar',
   mesa:'Mesa',silla:'Silla',estante:'Estante',none:'Sin especificar',
   comedor:'Comedor',escritorio:'Escritorio',pie:'Trabajar de pie',bar:'Mesa alta tipo bar',ratona:'Mesa ratona',barra:'Banqueta de barra',libros:'Libros',objetos:'Objetos y adornos',cocina:'Cocina',
   bastidor:'Con bastidor bajo la tapa',sinbastidor:'Sin bastidor',conresp:'Con respaldo',sinresp:'Sin respaldo (banqueta)',mensulas:'Soporte en L (2 ménsulas)',flotante:'Flotante (herraje oculto)',
-  maciza:'Madera maciza',mdf:'MDF',laminado:'Laminado (melamina)',vidrio:'Vidrio',hierro:'Hierro',combi:'Hierro y madera maciza',
+  maciza:'Madera maciza',mdf:'MDF',laminado:'Laminado (melamina)',vidrio:'Vidrio',hierro:'Hierro',
   pino:'Pino',eucalipto:'Eucalipto',paraiso:'Paraíso',guatambu:'Guatambú',roble:'Roble',
   w:'Ancho',d:'Profundidad',h:'Alto',sh:'Alto del asiento',sw:'Ancho del asiento',sd:'Profundidad del asiento',th:'Alto total',
   sug:'Sugerido para este mueble: ',need:n=>`Cargá al menos ${n} medidas para que CotaLab calcule el resto. Mientras, ves valores de referencia.`,
@@ -213,15 +214,16 @@ const TX = {
   aThin:['Puede quedar inestable.','Para patas de mesa de comedor, probá con caño de 40x40.'],
   aTall:['Puede ser inestable.','Aumentá la profundidad o el ancho de la base.'],
   aGlass:['El vidrio no se recomienda para sillas.','Probá con madera.'],
+  aWeak:(st,su)=>['Estructuralmente poco estable.',`Elegiste ${st} como material estructural y ${su} como material superficie. Te recomendamos seguir de esta forma: ${su} como material estructural y ${st} como material superficie.`],
   aStd:(u,s)=>[`Alto fuera de lo habitual para ${u} (${s} mm).`,'Si es a propósito, elegí el uso que corresponde y seguí.'],
   pTop:'Tapa',pLeg:'Pata',pApL:'Bastidor, lado largo',pApS:'Bastidor, lado corto',pSeat:'Asiento',pFL:'Pata delantera',pBL:'Pata trasera',pSt:'Travesaño',pBack:'Respaldo',pBoard:'Tabla',pBr:'Ménsula',pHid:'Herraje para estante flotante',
   post:'Listón de pino 2"x2"',lath:'Listón 80 x 20',bar32:'Planchuela 32 x 5',glassT:'Vidrio templado',sheet:'Chapa',
   tot:(m,b,iron)=>`Total aproximado de ${iron?'perfil':'listón'}: ${m} m (${b} ${iron?(b===1?'barra':'barras')+' de 6 m':(b===1?'listón':'listones')+' de 2,44 m'}).`},
- en:{tagline:'Design your furniture to size. Enter two measurements, CotaLab works out the rest.',light:'Light mode',dark:'Dark mode',formT:'Your furniture',unitL:'Unit',useL:'Use (optional)',featL:'Features',matL:'Material',woodL:'Wood type',profL:'Steel profile',profS:'Structural tube, 1.6 mm wall',thickL:'Thickness',dimsL:'Measurements',drag:'Drag to rotate · pinch or scroll to zoom',v3d:'3D view',vSide:'Side view',vLow:'From below',resT:'Final measurements',kU:'Your measurements',kC:'Calculated by CotaLab',kR:'Recommended by CotaLab',sumH:'You can adjust any measurement here: the model and the list update.',alT:'Warnings',cutT:'Materials list',cPiece:'Piece',cMat:'Material',cQty:'Qty',cSize:'Size',cutNote:'Approximate sizes, with 90° cuts. Check them with the timber yard or the metalworker before cutting.',fb:'Comments / Feedback',fbNote:'Tell us what you think. It takes less than 2 minutes.',mT:'Before you build',mP:'CotaLab measurements and warnings are a guide. The final decision and the responsibility for the furniture are yours.',mAl:'In “Warnings” you will find the solutions CotaLab suggests.',mOk:'Got it',helpB:'How to use',hT:'How to use CotaLab',h1:'Pick the furniture: table, chair or shelf.',h2:'Pick the material. CotaLab suggests a thickness you can change.',h3:'If you want, pick the features and the use.',h4:'Enter at least two measurements (one is enough for the shelf). Empty ones are filled in for you.',h5:'Check the colours: your measurements in the normal colour, calculated in orange and recommended in grey with a dashed border.',h6:'Below you will see the 3D model, the warnings and the materials list. You can adjust any measurement from “Final measurements”.',hN:'Measurements are a guide: check them before cutting.',hOk:'Start',
+ en:{tagline:'Design your furniture to size. Enter two measurements, CotaLab works out the rest.',light:'Light mode',dark:'Dark mode',formT:'Your furniture',unitL:'Unit',useL:'Use (optional)',featL:'Features',strL:'Structural material',strS:'Legs, frame and brackets.',surL:'Surface material',surS:'Top, seat or board.',same:'Same as structural',woodL:'Wood type',profL:'Steel profile',profS:'Structural tube, 1.6 mm wall',thickL:'Thickness',dimsL:'Measurements',drag:'Drag to rotate · pinch or scroll to zoom',v3d:'3D view',vSide:'Side view',vLow:'From below',resT:'Final measurements',kU:'Your measurements',kC:'Calculated by CotaLab',kR:'Recommended by CotaLab',sumH:'You can adjust any measurement here: the model and the list update.',alT:'Warnings',cutT:'Materials list',cPiece:'Piece',cMat:'Material',cQty:'Qty',cSize:'Size',cutNote:'Approximate sizes, with 90° cuts. Check them with the timber yard or the metalworker before cutting.',fb:'Comments / Feedback',fbNote:'Tell us what you think. It takes less than 2 minutes.',mT:'Before you build',mP:'CotaLab measurements and warnings are a guide. The final decision and the responsibility for the furniture are yours.',mAl:'In “Warnings” you will find the solutions CotaLab suggests.',mOk:'Got it',helpB:'How to use',hT:'How to use CotaLab',h1:'Pick the furniture: table, chair or shelf.',h2:'Pick the structural material and, if you want, another one for the surface. CotaLab suggests a thickness you can change.',h3:'If you want, pick the features and the use.',h4:'Enter at least two measurements (one is enough for the shelf). Empty ones are filled in for you.',h5:'Check the colours: your measurements in the normal colour, calculated in orange and recommended in grey with a dashed border.',h6:'Below you will see the 3D model, the warnings and the materials list. You can adjust any measurement from “Final measurements”.',hN:'Measurements are a guide: check them before cutting.',hOk:'Start',
   mesa:'Table',silla:'Chair',estante:'Shelf',none:'Not specified',
   comedor:'Dining',escritorio:'Desk',pie:'Standing desk',bar:'Bar table',ratona:'Coffee table',barra:'Bar stool',libros:'Books',objetos:'Objects and decor',cocina:'Kitchen',
   bastidor:'With frame under the top',sinbastidor:'No frame',conresp:'With backrest',sinresp:'No backrest (stool)',mensulas:'L brackets (2)',flotante:'Floating (hidden fixing)',
-  maciza:'Solid wood',mdf:'MDF',laminado:'Laminate (melamine)',vidrio:'Glass',hierro:'Steel',combi:'Steel and solid wood',
+  maciza:'Solid wood',mdf:'MDF',laminado:'Laminate (melamine)',vidrio:'Glass',hierro:'Steel',
   pino:'Pine',eucalipto:'Eucalyptus',paraiso:'Paraíso',guatambu:'Guatambú',roble:'Oak',
   w:'Width',d:'Depth',h:'Height',sh:'Seat height',sw:'Seat width',sd:'Seat depth',th:'Total height',
   sug:'Suggested for this piece: ',need:n=>`Enter at least ${n} measurements so CotaLab can work out the rest. Meanwhile you see reference values.`,
@@ -233,6 +235,7 @@ const TX = {
   aThin:['It may be unstable.','For dining table legs, try 40x40 tube.'],
   aTall:['It may be unstable.','Increase the depth or the base width.'],
   aGlass:['Glass is not recommended for chairs.','Try wood.'],
+  aWeak:(st,su)=>['Structurally weak.',`You chose ${st} as the structural material and ${su} as the surface material. We recommend going this way: ${su} as the structural material and ${st} as the surface material.`],
   aStd:(u,s)=>[`Unusual height for ${u} (${s} mm).`,'If it is on purpose, pick the matching use and carry on.'],
   pTop:'Top',pLeg:'Leg',pApL:'Frame, long side',pApS:'Frame, short side',pSeat:'Seat',pFL:'Front leg',pBL:'Back leg',pSt:'Stretcher',pBack:'Backrest',pBoard:'Board',pBr:'Bracket',pHid:'Floating shelf fixing',
   post:'Pine post 2"x2"',lath:'Lath 80 x 20',bar32:'Flat bar 32 x 5',glassT:'Tempered glass',sheet:'Steel sheet',
@@ -246,13 +249,15 @@ const TYPES = {
  estante:{dims:['w','d'],min:1,uses:['libros','objetos','cocina'],feats:['mensulas','flotante'],icon:'<path d="M3 2v18M3 9h24M8 9v6l-5 0"/>'}
 };
 const RANGE = {mesa:{w:[200,4000],d:[200,1300],h:[250,2000]},silla:{sh:[300,1500],sw:[300,700],sd:[300,700],th:[500,1500]},estante:{w:[100,1500],d:[100,700]}};
-const MATS = ['maciza','mdf','laminado','vidrio','hierro','combi'];
+const STRS = ['hierro','maciza','mdf','laminado'];
+const SURS = ['same','hierro','maciza','mdf','laminado','vidrio'];
+const RANK = {hierro:1,maciza:2,mdf:3,laminado:4,vidrio:5};
 const WOODS = {pino:0xd9b382,eucalipto:0xb5754f,paraiso:0xc39466,guatambu:0xe4d2a6,roble:0x9c7046};
 const PROFS = ['20x20','25x25','30x30','40x40','50x50','20x40','30x50','40x60','40x80'];
-const THICK = {maciza:[20,25,32,45],mdf:[12,18],laminado:[15,18,25],vidrio:[6,8,10,12],hierro:[2,3],combi:[20,25,32,45]};
-const SUG = {mesa:{maciza:32,mdf:18,laminado:25,vidrio:10,hierro:3,combi:32},silla:{maciza:25,mdf:18,laminado:18,vidrio:10,hierro:2,combi:25},estante:{maciza:25,mdf:18,laminado:18,vidrio:8,hierro:3,combi:25}};
+const THICK = {maciza:[20,25,32,45],mdf:[12,18],laminado:[15,18,25],vidrio:[6,8,10,12],hierro:[2,3]};
+const SUG = {mesa:{maciza:32,mdf:18,laminado:25,vidrio:10,hierro:3},silla:{maciza:25,mdf:18,laminado:18,vidrio:10,hierro:2},estante:{maciza:25,mdf:18,laminado:18,vidrio:8,hierro:3}};
 
-const S = {lang:'es',unit:'mm',theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',type:'mesa',use:'comedor',feat:'bastidor',mat:'combi',wood:'pino',prof:'40x40',thick:null,user:{mesa:{},silla:{},estante:{}},seen:false};
+const S = {lang:'es',unit:'mm',theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',type:'mesa',use:'comedor',feat:'bastidor',str:'hierro',sur:'maciza',wood:'pino',prof:'40x40',thick:null,user:{mesa:{},silla:{},estante:{}},seen:false};
 // Solo se recuerdan idioma, unidades y modo; cada visita arranca con el formulario vacío.
 try{const v=JSON.parse(localStorage.getItem('cotalab')||'null');if(v)for(const k of ['lang','unit','theme'])if(v[k])S[k]=v[k]}catch{}
 
@@ -288,21 +293,25 @@ function calc(){
  return {D,C,R,given};
 }
 
-function thickOf(){ return S.thick ?? SUG[S.type][S.mat]; }
+const surf = ()=>S.sur==='same'?S.str:S.sur;
+function thickOf(){ return S.thick ?? SUG[S.type][surf()]; }
 function profDims(){ const [a,b]=S.prof.split('x').map(Number); return {a,b}; }
 function legSec(){
- if(S.mat==='maciza') return S.type==='silla'?{a:40,b:40,lab:'40 x 40'}:{a:70,b:70,lab:'70 x 70'};
- if(S.mat==='mdf'||S.mat==='laminado') return {a:50,b:50,lab:t('post')};
+ if(S.str==='maciza') return S.type==='silla'?{a:40,b:40,lab:'40 x 40'}:{a:70,b:70,lab:'70 x 70'};
+ if(S.str!=='hierro') return {a:50,b:50,lab:t('post')};
  const p=profDims(); return {a:p.a,b:p.b,lab:S.prof,iron:true};
 }
 
 function alerts(D){
- const A = [], th = thickOf(), m = S.mat;
+ const A = [], th = thickOf(), m = surf();
  if(S.type==='estante'&&(m==='mdf'||m==='laminado')&&th<=18&&D.w>800) A.push(t('aShelf'));
  if(S.type==='mesa'&&m==='laminado'&&D.w>1600) A.push(t('aMel'));
- if(S.type==='mesa'&&(S.use==='comedor'||!S.use)&&(m==='hierro'||m==='combi'||m==='vidrio')&&['20x20','25x25'].includes(S.prof)) A.push(t('aThin'));
+ if(S.type==='mesa'&&(S.use==='comedor'||!S.use)&&S.str==='hierro'&&['20x20','25x25'].includes(S.prof)) A.push(t('aThin'));
  if(S.type==='mesa'&&D.h>=1000&&D.d<500) A.push(t('aTall'));
  if(S.type==='silla'&&m==='vidrio') A.push(t('aGlass'));
+ // En minúscula dentro de la frase, salvo siglas como MDF.
+ const lc = w=>w.replace(/^\p{Lu}(?!\p{Lu})/u,c=>c.toLowerCase());
+ if(RANK[m]<RANK[S.str]) A.push(t('aWeak')(lc(t(S.str)),lc(t(m))));
  if(S.type==='mesa'){
   const std = {comedor:750,escritorio:750,pie:1050,bar:1050,ratona:420}[S.use]||750;
   if(Math.abs(D.h-std)>60) A.push(t('aStd')(S.use?t(S.use).toLowerCase():t('comedor').toLowerCase(),std));
@@ -311,9 +320,9 @@ function alerts(D){
 }
 
 function cuts(D){
- const th = thickOf(), m = S.mat, L = legSec(), out = [];
- const matTop = m==='vidrio'?`${t('glassT')} ${th} mm`:m==='hierro'?`${t('sheet')} ${th} mm`:m==='combi'?`${t(S.wood)} ${th} mm`:m==='maciza'?`${t(S.wood)} ${th} mm`:`${t(m)} ${th} mm`;
- const legMat = (m==='hierro'||m==='combi'||m==='vidrio')?`${t('hierro')} ${S.prof}`:m==='maciza'?`${t(S.wood)} ${L.lab}`:L.lab;
+ const th = thickOf(), m = surf(), st = S.str, L = legSec(), out = [];
+ const matTop = m==='vidrio'?`${t('glassT')} ${th} mm`:m==='hierro'?`${t('sheet')} ${th} mm`:m==='maciza'?`${t(S.wood)} ${th} mm`:`${t(m)} ${th} mm`;
+ const legMat = st==='hierro'?`${t('hierro')} ${S.prof}`:st==='maciza'?`${t(S.wood)} ${L.lab}`:L.lab;
  let lin = 0;
  if(S.type==='mesa'){
   const r = 50, hl = D.h-th;
@@ -321,7 +330,7 @@ function cuts(D){
   out.push([t('pLeg'),legMat,4,fmt(hl)]); lin += 4*hl;
   if(S.feat==='bastidor'){
    const lw = D.w-2*r-2*L.a, ld = D.d-2*r-2*L.b;
-   const apMat = L.iron?`${t('hierro')} ${S.prof}`:m==='maciza'?`${t(S.wood)} 80 x 20`:t('lath');
+   const apMat = L.iron?`${t('hierro')} ${S.prof}`:st==='maciza'?`${t(S.wood)} 80 x 20`:t('lath');
    out.push([t('pApL'),apMat,2,fmt(lw)],[t('pApS'),apMat,2,fmt(ld)]); lin += 2*lw+2*ld;
   }
  } else if(S.type==='silla'){
@@ -335,10 +344,10 @@ function cuts(D){
   if(back) out.push([t('pBack'),matTop,1,`${fmt(s2)} x ${fmt(150)}`]);
  } else {
   out.push([t('pBoard'),matTop,1,`${fmt(D.w)} x ${fmt(D.d)}`]);
-  if(S.feat==='mensulas'){ const br = D.d-20; out.push([t('pBr'),m==='maciza'?`${t(S.wood)} 40 x 20`:t('bar32'),2,`${fmt(br)} + ${fmt(200)}`]); lin += 2*(br+200); }
+  if(S.feat==='mensulas'){ const br = D.d-20; out.push([t('pBr'),st==='maciza'?`${t(S.wood)} 40 x 20`:t('bar32'),2,`${fmt(br)} + ${fmt(200)}`]); lin += 2*(br+200); }
   else out.push([t('pHid'),'—',2,'—']);
  }
- return {out,lin,iron:S.type==='estante'?m!=='maciza':!!L.iron};
+ return {out,lin,iron:S.type==='estante'?st!=='maciza':!!L.iron};
 }
 
 /* ---------- UI ---------- */
@@ -350,13 +359,14 @@ function buildForm(){
  $('types').innerHTML = Object.keys(TYPES).map(k=>`<button data-v="${k}" class="${k===S.type?'on':''}"><svg viewBox="0 0 30 22">${TYPES[k].icon}</svg>${esc(t(k))}</button>`).join('');
  opts($('use'),T.uses,S.use,true);
  opts($('feat'),T.feats,S.feat);
- opts($('mat'),MATS,S.mat);
+ opts($('str'),STRS,S.str);
+ opts($('sur'),SURS,S.sur);
  opts($('wood'),Object.keys(WOODS),S.wood);
  opts($('prof'),PROFS,S.prof);
- $('woodF').classList.toggle('hide',!(S.mat==='maciza'||S.mat==='combi'));
- $('profF').classList.toggle('hide',!(S.mat==='hierro'||S.mat==='combi'||S.mat==='vidrio'));
- $('thick').innerHTML = THICK[S.mat].map(v=>`<option value="${v}"${v===thickOf()?' selected':''}>${fmt(v)} ${S.unit}</option>`).join('');
- $('thickS').textContent = t('sug')+fmt(SUG[S.type][S.mat])+' '+S.unit;
+ $('woodF').classList.toggle('hide',!(S.str==='maciza'||surf()==='maciza'));
+ $('profF').classList.toggle('hide',S.str!=='hierro');
+ $('thick').innerHTML = THICK[surf()].map(v=>`<option value="${v}"${v===thickOf()?' selected':''}>${fmt(v)} ${S.unit}</option>`).join('');
+ $('thickS').textContent = t('sug')+fmt(SUG[S.type][surf()])+' '+S.unit;
  $('dimHint').textContent = t('hint')(T.min);
  $('dims').innerHTML = T.dims.map(k=>`<div class="f dim"><label for="d_${k}">${esc(t(k))} (${S.unit})</label><input type="number" inputmode="decimal" id="d_${k}" data-k="${k}" min="0"><small class="typo-m hide"></small></div>`).join('');
  $('sum').innerHTML = T.dims.map(k=>`<div><input type="number" inputmode="decimal" id="s_${k}" data-k="${k}" min="0" aria-label="${esc(t(k))} (${S.unit})"><span>${esc(t(k))} (${S.unit})</span></div>`).join('')+`<div id="seatBox"><b id="seatN"></b><span>${esc(t('seats'))}</span></div>`;
@@ -398,7 +408,7 @@ function update(){
  $('cuts').innerHTML = K.out.map(c=>`<tr><td>${esc(c[0])}</td><td>${esc(c[1])}</td><td class="n">${c[2]}</td><td class="n">${esc(c[3])} ${c[3]==='—'?'':S.unit}</td></tr>`).join('');
  // El hierro viene en barras de 6 m y los listones de madera, de 2,44 m.
  $('totals').textContent = K.lin? t('tot')((K.lin/1000).toFixed(2).replace('.',S.lang==='es'?',':'.'),Math.ceil(K.lin/(K.iron?6000:2440)),K.iron) : '';
- $('vt').textContent = t(S.type)+' · '+t(S.mat);
+ $('vt').textContent = t(S.type)+' · '+t(S.str)+(surf()===S.str?'':' + '+t(surf()));
  draw(D);
  try{localStorage.setItem('cotalab',JSON.stringify({lang:S.lang,unit:S.unit,theme:S.theme}))}catch{}
 }
@@ -407,7 +417,8 @@ function update(){
 $('types').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; S.type=b.dataset.v; S.use=TYPES[S.type].uses[0]; S.feat=TYPES[S.type].feats[0]; S.thick=null; buildForm(); fit();});
 $('use').onchange=e=>{S.use=e.target.value; update();};
 $('feat').onchange=e=>{S.feat=e.target.value; update();};
-$('mat').onchange=e=>{S.mat=e.target.value; S.thick=null; buildForm();};
+$('str').onchange=e=>{S.str=e.target.value; S.thick=null; buildForm();};
+$('sur').onchange=e=>{S.sur=e.target.value; S.thick=null; buildForm();};
 $('wood').onchange=e=>{S.wood=e.target.value; update();};
 $('prof').onchange=e=>{S.prof=e.target.value; update();};
 $('thick').onchange=e=>{S.thick=+e.target.value; update();};
@@ -460,10 +471,10 @@ const grain=(()=>{
  }
  const t=new THREE.CanvasTexture(cv); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t;
 })();
-function matOf(kind){
- if(kind==='iron') return new THREE.MeshPhysicalMaterial({color:0x1d1d1f,metalness:.55,roughness:.42,clearcoat:.35,clearcoatRoughness:.5});
- if(kind==='glass') return new THREE.MeshPhysicalMaterial({color:0xbfe3ea,transparent:true,opacity:.45,roughness:.05,metalness:0});
- if(S.mat==='mdf'||S.mat==='laminado') return new THREE.MeshPhysicalMaterial({color:S.mat==='mdf'?0xc9b79c:0xf3f1ec,roughness:.6,clearcoat:.2});
+function matOf(k){
+ if(k==='hierro') return new THREE.MeshPhysicalMaterial({color:0x1d1d1f,metalness:.55,roughness:.42,clearcoat:.35,clearcoatRoughness:.5});
+ if(k==='vidrio') return new THREE.MeshPhysicalMaterial({color:0xbfe3ea,transparent:true,opacity:.45,roughness:.05,metalness:0});
+ if(k==='mdf'||k==='laminado') return new THREE.MeshPhysicalMaterial({color:k==='mdf'?0xc9b79c:0xf3f1ec,roughness:.6,clearcoat:.2});
  return new THREE.MeshPhysicalMaterial({color:WOODS[S.wood],map:grain,roughness:.48,clearcoat:.4,clearcoatRoughness:.35});
 }
 function box(w,h,d,mat,x,y,z){ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat); m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; model.add(m); return m; }
@@ -471,9 +482,9 @@ function box(w,h,d,mat,x,y,z){ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,
 function draw(D){
  if(model){ scene.remove(model); model.traverse(o=>{o.geometry&&o.geometry.dispose()}); }
  model=new THREE.Group(); scene.add(model);
- const c=v=>v/10, th=c(thickOf()), m=S.mat, L=legSec(), a=c(L.a), b=c(L.b);
- const ironStruct = m==='hierro'||m==='combi'||m==='vidrio';
- const top = matOf(m==='vidrio'?'glass':m==='hierro'?'iron':'wood'), str = matOf(ironStruct?'iron':'wood');
+ const c=v=>v/10, th=c(thickOf()), L=legSec(), a=c(L.a), b=c(L.b);
+ const ironStruct = S.str==='hierro';
+ const top = matOf(surf()), str = matOf(S.str);
  wall.visible = S.type==='estante';
  wall.material.color.set(S.theme==='dark'?0x2b2a27:0xece8e1);
  floor.material.color.set(S.theme==='dark'?0x3a3936:0xd8d4cc);
@@ -500,7 +511,7 @@ function draw(D){
   wall.position.set(0,150,-0.5);
   box(W,th,Dp,top,0,Y,Dp/2);
   if(S.feat==='mensulas'){
-   const bm = matOf(m==='maciza'?'wood':'iron'), bx=W/2-15;
+   const bm = matOf(S.str==='maciza'?'maciza':'hierro'), bx=W/2-15;
    for(const sx of [-1,1]){ box(3.2,.5,Dp-2,bm,sx*bx,Y-th/2-.25,Dp/2); box(3.2,20,.5,bm,sx*bx,Y-th/2-10,.25); }
   }
  }
