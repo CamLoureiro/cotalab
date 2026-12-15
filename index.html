@@ -419,7 +419,9 @@ function update(){
  if(A.length&&!S.seen){ S.seen=true; $('modal').classList.remove('hide'); $('mOk').focus(); }
 
  const K = cuts(D);
- $('cuts').innerHTML = K.out.map(c=>`<tr><td>${esc(c[0])}</td><td>${esc(c[1])}</td><td class="n">${c[2]}</td><td class="n">${esc(c[3])} ${c[3]==='—'?'':S.unit}</td></tr>`).join('');
+ // data-l: en el celular, cada dato de la lista se muestra con su título.
+ const L = ['cPiece','cMat','cQty','cSize'].map(k=>esc(t(k)));
+ $('cuts').innerHTML = K.out.map(c=>`<tr><td data-l="${L[0]}">${esc(c[0])}</td><td data-l="${L[1]}">${esc(c[1])}</td><td class="n" data-l="${L[2]}">${c[2]}</td><td class="n" data-l="${L[3]}">${esc(c[3])} ${c[3]==='—'?'':S.unit}</td></tr>`).join('');
  // El hierro viene en barras de 6 m y los listones de madera, de 2,44 m.
  $('totals').textContent = K.lin? t('tot')((K.lin/1000).toFixed(2).replace('.',S.lang==='es'?',':'.'),Math.ceil(K.lin/(K.iron?6000:2440)),K.iron) : '';
  $('vt').textContent = t(S.type)+' · '+t(S.str)+(surf()===S.str?'':' + '+t(surf()));
