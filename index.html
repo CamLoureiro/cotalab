@@ -22,7 +22,8 @@ button,select,input{font:inherit;color:inherit}
 <script>
 // Google Analytics solo en la web publicada, para no contar pruebas ni borradores.
 window.dataLayer = window.dataLayer || [];
-function gtag(){ dataLayer.push(arguments); }
+// gtag queda en window para que el script principal lo use como global.
+window.gtag = function(){ dataLayer.push(arguments); };
 // "Modo yo": ?yo=1 marca este navegador para que las visitas de Camila no cuenten; ?yo=0 lo desmarca.
 let soyYo = false;
 try {
