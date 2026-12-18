@@ -1,12 +1,12 @@
 // Guarda una copia de cada archivo que se pide, para que CotaLab abra sin conexión.
 // Primero intenta la red (así siempre se ve la última versión) y, si falla, usa la copia.
-const CACHE = 'cotalab-v5';
+const CACHE = 'cotalab-v6';
 
 self.addEventListener('install', () => self.skipWaiting());
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))),
   );
 });
 
@@ -19,6 +19,6 @@ self.addEventListener('fetch', (event) => {
         caches.open(CACHE).then((cache) => cache.put(event.request, copy));
         return response;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() => caches.match(event.request)),
   );
 });
