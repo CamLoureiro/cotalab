@@ -35,8 +35,8 @@
         --ok: light-dark(#1e6b34, #8fd6a2);
         --okbg: light-dark(#e6f4e9, #1b2e21);
         --onacc: #fff;
-        --view1: light-dark(#f3f1ed, #2a2926);
-        --view2: light-dark(#cfcac2, #151514);
+        --view1: light-dark(#e2ded6, #2a2926);
+        --view2: light-dark(#bdb7ad, #151514);
         min-width: 0;
       }
       body {
@@ -219,6 +219,28 @@
         color: var(--muted);
         font-size: 13px;
       }
+      .colr {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .colr input {
+        width: 44px;
+        height: 34px;
+        padding: 2px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--card);
+        cursor: pointer;
+      }
+      .colr button {
+        background: var(--card);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 6px 12px;
+        cursor: pointer;
+      }
       select,
       input[type='number'] {
         width: 100%;
@@ -352,11 +374,29 @@
           <label for="str" data-i="strL">Material estructural</label
           ><select id="str"></select
           ><small data-i="strS">Patas, bastidor y ménsulas.</small>
+          <div class="colr">
+            <input
+              type="color"
+              id="strC"
+              data-t="strC"
+              aria-label="Color del material estructural"
+              title="Color del material estructural"
+            /><button type="button" data-c="str" data-i="natural">Color natural</button>
+          </div>
         </div>
         <div class="f">
           <label for="sur" data-i="surL">Material superficie</label
           ><select id="sur"></select
           ><small data-i="surS">Tapa, asiento o tabla.</small>
+          <div class="colr">
+            <input
+              type="color"
+              id="surC"
+              data-t="surC"
+              aria-label="Color del material superficie"
+              title="Color del material superficie"
+            /><button type="button" data-c="sur" data-i="natural">Color natural</button>
+          </div>
         </div>
         <div class="f" id="woodF">
           <label for="wood" data-i="woodL">Tipo de madera</label
@@ -782,6 +822,9 @@
             featL: 'Características',
             strL: 'Material estructural',
             strS: 'Patas, bastidor y ménsulas.',
+            strC: 'Color del material estructural',
+            surC: 'Color del material superficie',
+            natural: 'Color natural',
             surL: 'Material superficie',
             surS: 'Tapa, asiento o tabla.',
             woodL: 'Tipo de madera',
@@ -917,6 +960,9 @@
             featL: 'Features',
             strL: 'Structural material',
             strS: 'Legs, frame and brackets.',
+            strC: 'Structural material color',
+            surC: 'Surface material color',
+            natural: 'Natural color',
             surL: 'Surface material',
             surS: 'Top, seat or board.',
             woodL: 'Wood type',
@@ -1102,6 +1148,8 @@
           feat: 'bastidor',
           str: 'hierro',
           sur: 'maciza',
+          // Color elegido para cada material; null = color natural
+          col: { str: null, sur: null },
           wood: 'pino',
           prof: '40x40',
           legW: 70,
@@ -1475,14 +1523,28 @@
         };
         $('str').onchange = (e) => {
           S.str = e.target.value;
+          S.col.str = null;
           S.thick = null;
           buildForm();
         };
         $('sur').onchange = (e) => {
           S.sur = e.target.value;
+          S.col.sur = null;
           S.thick = null;
           buildForm();
         };
+        for (const k of ['str', 'sur']) {
+          $(k + 'C').oninput = (e) => {
+            S.col[k] = e.target.value;
+            update();
+          };
+        }
+        document.querySelectorAll('[data-c]').forEach((b) => {
+          b.onclick = () => {
+            S.col[b.dataset.c] = null;
+            update();
+          };
+        });
         $('wood').onchange = (e) => {
           S.wood = e.target.value;
           update();
@@ -1607,10 +1669,15 @@
           t.anisotropy = 8;
           return t;
         })();
-        function matOf(k) {
+        // Color natural de cada material (la madera depende del tipo elegido)
+        const NATURAL = { hierro: 0x1d1d1f, vidrio: 0xbfe3ea, mdf: 0xc9b79c, laminado: 0xf3f1ec };
+        const natural = (k) => (k === 'maciza' ? WOODS[S.wood] : NATURAL[k]);
+        const colorOf = (k, role) => S.col[role] ?? natural(k);
+        function matOf(k, role) {
+          const color = colorOf(k, role);
           if (k === 'hierro')
             return new THREE.MeshPhysicalMaterial({
-              color: 0x1d1d1f,
+              color,
               metalness: 0.55,
               roughness: 0.42,
               clearcoat: 0.35,
@@ -1618,7 +1685,7 @@
             });
           if (k === 'vidrio')
             return new THREE.MeshPhysicalMaterial({
-              color: 0xbfe3ea,
+              color,
               transparent: true,
               opacity: 0.45,
               roughness: 0.05,
@@ -1626,12 +1693,12 @@
             });
           if (k === 'mdf' || k === 'laminado')
             return new THREE.MeshPhysicalMaterial({
-              color: k === 'mdf' ? 0xc9b79c : 0xf3f1ec,
+              color,
               roughness: 0.6,
               clearcoat: 0.2,
             });
           return new THREE.MeshPhysicalMaterial({
-            color: WOODS[S.wood],
+            color,
             map: grain,
             roughness: 0.48,
             clearcoat: 0.4,
@@ -1662,11 +1729,19 @@
             a = c(L.a),
             b = c(L.b);
           const ironStruct = S.str === 'hierro';
-          const top = matOf(surf()),
-            str = matOf(S.str);
+          const top = matOf(surf(), 'sur'),
+            str = matOf(S.str, 'str');
+          // Muestra en cada selector el color que se está usando
+          for (const [k, m] of [
+            ['str', S.str],
+            ['sur', surf()],
+          ]) {
+            const c = colorOf(m, k);
+            $(k + 'C').value = typeof c === 'string' ? c : '#' + c.toString(16).padStart(6, '0');
+          }
           wall.visible = S.type === 'estante';
-          wall.material.color.set(S.theme === 'dark' ? 0x2b2a27 : 0xece8e1);
-          floor.material.color.set(S.theme === 'dark' ? 0x3a3936 : 0xd8d4cc);
+          wall.material.color.set(S.theme === 'dark' ? 0x2b2a27 : 0xd9d4cb);
+          floor.material.color.set(S.theme === 'dark' ? 0x3a3936 : 0xc4beb4);
           if (S.type === 'mesa') {
             const W = c(D.w),
               Dp = c(D.d),
@@ -1714,7 +1789,7 @@
                 const pb = c(BOARD);
                 for (const sx of [-1, 1]) box(pb, bh, Dp - 2, str, sx * bx, Y - th / 2 - bh / 2, Dp / 2);
               } else {
-                const bm = matOf(S.str === 'maciza' ? 'maciza' : 'hierro');
+                const bm = matOf(S.str === 'maciza' ? 'maciza' : 'hierro', 'str');
                 for (const sx of [-1, 1]) {
                   box(3.2, 0.5, Dp - 2, bm, sx * bx, Y - th / 2 - 0.25, Dp / 2);
                   box(3.2, bh, 0.5, bm, sx * bx, Y - th / 2 - bh / 2, 0.25);
