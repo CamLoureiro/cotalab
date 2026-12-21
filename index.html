@@ -1834,7 +1834,7 @@
         const OBSCENA_MIN = 0.5;
         // Posición en MobileNet (ImageNet) de las clases que son muebles: sillas, mesas, bibliotecas, placares, etc.
         const MUEBLES = [423, 453, 493, 495, 516, 520, 526, 532, 548, 553, 559, 564, 648, 703, 765, 831, 857, 894];
-        const MUEBLE_MIN = 0.15;
+        const MUEBLE_MIN = 0.3;
         let modelos = null,
           fotoN = 0;
         // TensorFlow.js y los modelos pesan unos 8 MB: se cargan recién con la primera foto.
@@ -1845,29 +1845,38 @@
           );
           return { tf, filtro, objetos };
         }
-        function lienzo(img, w, h) {
+        // Dibuja la imagen centrada en un lienzo de w x h, del tamaño dw x dh.
+        function lienzo(img, w, h, dw = w, dh = h) {
           const cv = Object.assign(document.createElement('canvas'), { width: w, height: h });
           const g = cv.getContext('2d');
           // Fondo blanco para los PNG transparentes.
           g.fillStyle = 'white';
           g.fillRect(0, 0, w, h);
-          g.drawImage(img, 0, 0, w, h);
+          g.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
           return cv;
         }
         // Devuelve qué tan probable es que la foto sea obscena y que muestre un mueble (de 0 a 1).
         async function revisar(img) {
           modelos ??= cargarModelos();
           const { tf, filtro, objetos } = await modelos;
-          const cv = lienzo(img, 224, 224);
-          const suma = (modelo, clases, ajustar) => {
-            const p = tf.tidy(() =>
-              modelo.predict(ajustar(tf.browser.fromPixels(cv).toFloat()).expandDims()).dataSync(),
+          // Muebles de patas finas o sobre fondo blanco se reconocen mejor si la foto no se deforma o se ve más
+          // chica: se prueban tres vistas y vale la mejor.
+          const k = 224 / Math.max(img.width, img.height);
+          const vistas = [
+            lienzo(img, 224, 224),
+            lienzo(img, 224, 224, img.width * k, img.height * k),
+            lienzo(img, 224, 224, img.width * k * 0.7, img.height * k * 0.7),
+          ];
+          const sumas = (modelo, clases, cvs, ajustar) =>
+            tf.tidy(() =>
+              modelo
+                .predict(ajustar(tf.stack(cvs.map((cv) => tf.browser.fromPixels(cv))).toFloat()))
+                .arraySync()
+                .map((p) => clases.reduce((total, i) => total + p[i], 0)),
             );
-            return clases.reduce((total, i) => total + p[i], 0);
-          };
           return {
-            obscena: suma(filtro, OBSCENAS, (x) => x.div(255)),
-            mueble: suma(objetos, MUEBLES, (x) => x.div(127.5).sub(1)),
+            obscena: sumas(filtro, OBSCENAS, vistas.slice(0, 1), (x) => x.div(255))[0],
+            mueble: Math.max(...sumas(objetos, MUEBLES, vistas, (x) => x.div(127.5).sub(1))),
           };
         }
         function fotoMsg(k, aviso) {
