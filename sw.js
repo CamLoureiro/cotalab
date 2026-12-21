@@ -1,6 +1,6 @@
 // Guarda una copia de cada archivo que se pide, para que CotaLab abra sin conexión.
 // Primero intenta la red (así siempre se ve la última versión) y, si falla, usa la copia.
-const CACHE = 'cotalab-v8';
+const CACHE = 'cotalab-v9';
 
 self.addEventListener('install', () => self.skipWaiting());
 

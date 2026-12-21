@@ -10,12 +10,14 @@ CotaLab es una web (PWA) para diseñar muebles a medida: elegís el mueble, el m
 
 - Mesa, silla simple y estante.
 - Español e inglés, milímetros o centímetros, modo claro u oscuro.
+- Foto de referencia opcional: se revisa en el navegador, no se envía ni se guarda.
 - Se puede instalar en el celular, la tablet o la computadora.
 
 ## Cómo está armado
 
 - `index.html`: la web completa (formulario, reglas de cálculo y render 3D con Three.js).
 - `manifest.webmanifest` e `icons/`: datos para instalarla como app.
+- `modelos/`: los modelos que revisan la foto de referencia en el navegador (filtro de imágenes obscenas y reconocimiento de muebles).
 - `sw.js`: guarda una copia de los archivos para que abra sin conexión.
 
 Las medidas y los avisos son orientativos. La responsabilidad sobre el mueble es de quien lo construye.
