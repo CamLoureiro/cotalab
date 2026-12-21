@@ -283,6 +283,17 @@
         color: var(--muted);
         font-size: 12px;
       }
+      #foto {
+        width: 100%;
+        max-height: 260px;
+        object-fit: contain;
+        border-radius: 10px;
+        background: var(--soft);
+      }
+      #fotoMsg {
+        margin: 0;
+        font-size: 14px;
+      }
       .types {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -400,6 +411,20 @@
         <div class="f">
           <span class="lab" data-i="exL">Ejemplos para arrancar</span>
           <div class="ex" id="examples"></div>
+        </div>
+        <div class="f">
+          <span class="lab" data-i="fotoL">Foto de referencia (opcional)</span>
+          <img id="foto" class="hide" data-t="fotoAlt" alt="" />
+          <p id="fotoMsg" class="hide" role="status"></p>
+          <div class="colr">
+            <input type="file" id="fotoF" class="hide" accept="image/jpeg,image/png,image/webp" />
+            <button type="button" id="fotoB" data-i="fotoB">Elegir foto</button>
+            <button type="button" id="fotoX" class="hide" data-i="fotoX">Quitar</button>
+          </div>
+          <small data-i="fotoS"
+            >JPG, PNG o WebP, hasta 10 MB. La foto no sale de tu dispositivo y no se guarda: se borra al cambiarla o
+            cerrar la página.</small
+          >
         </div>
         <div class="f">
           <span class="lab" data-i="unitL">Unidad de medida</span>
@@ -865,6 +890,19 @@
             ex_libros: 'Estante para libros',
             ex_flotante: 'Estante flotante',
             ex_cocina: 'Estante de cocina',
+            fotoL: 'Foto de referencia (opcional)',
+            fotoB: 'Elegir foto',
+            fotoX: 'Quitar',
+            fotoAlt: 'Tu foto de referencia',
+            fotoS:
+              'JPG, PNG o WebP, hasta 10 MB. La foto no sale de tu dispositivo y no se guarda: se borra al cambiarla o cerrar la página.',
+            fotoRev: 'Revisando la foto… La primera vez puede tardar unos segundos.',
+            fotoOk: 'Reconocimos un mueble en la foto.',
+            fotoNoMueble: 'No reconocimos un mueble en la foto. Si lo es, podés seguir igual.',
+            fotoTipo: 'Ese archivo no sirve. Elegí una foto en JPG, PNG o WebP.',
+            fotoPeso: 'La foto pesa más de 10 MB. Elegí una más liviana.',
+            fotoNo: 'No podemos usar esta foto: puede tener contenido inapropiado. Elegí otra.',
+            fotoErr: 'No pudimos revisar la foto. Fijate si tenés conexión y volvé a elegirla.',
             unitL: 'Unidad de medida',
             useL: 'Uso (opcional)',
             featL: 'Características',
@@ -1015,6 +1053,19 @@
             ex_libros: 'Bookshelf',
             ex_flotante: 'Floating shelf',
             ex_cocina: 'Kitchen shelf',
+            fotoL: 'Reference photo (optional)',
+            fotoB: 'Choose photo',
+            fotoX: 'Remove',
+            fotoAlt: 'Your reference photo',
+            fotoS:
+              'JPG, PNG or WebP, up to 10 MB. The photo never leaves your device and is not stored: it is deleted when you change it or close the page.',
+            fotoRev: 'Checking the photo… The first time may take a few seconds.',
+            fotoOk: 'We recognized a piece of furniture in the photo.',
+            fotoNoMueble: 'We did not recognize any furniture in the photo. If it is there, you can continue anyway.',
+            fotoTipo: 'That file does not work. Choose a JPG, PNG or WebP photo.',
+            fotoPeso: 'The photo is over 10 MB. Choose a smaller one.',
+            fotoNo: 'We cannot use this photo: it may have inappropriate content. Choose another one.',
+            fotoErr: 'We could not check the photo. Check your connection and choose it again.',
             unitL: 'Unit',
             useL: 'Use (optional)',
             featL: 'Features',
@@ -1771,6 +1822,108 @@
           try {
             localStorage.setItem('cotalab-help', '1');
           } catch {}
+        };
+
+        /* ---------- Foto de referencia ---------- */
+        // La foto se revisa y se muestra en el navegador: nunca se envía ni se guarda.
+        const FOTO_TIPOS = ['image/jpeg', 'image/png', 'image/webp'];
+        const FOTO_BYTES = 10 * 1024 * 1024;
+        const FOTO_LADO = 1600;
+        // Posición en NSFWJS de las clases Hentai, Porn y Sexy.
+        const OBSCENAS = [1, 3, 4];
+        const OBSCENA_MIN = 0.5;
+        // Posición en MobileNet (ImageNet) de las clases que son muebles: sillas, mesas, bibliotecas, placares, etc.
+        const MUEBLES = [423, 453, 493, 495, 516, 520, 526, 532, 548, 553, 559, 564, 648, 703, 765, 831, 857, 894];
+        const MUEBLE_MIN = 0.15;
+        let modelos = null,
+          fotoN = 0;
+        // TensorFlow.js y los modelos pesan unos 8 MB: se cargan recién con la primera foto.
+        async function cargarModelos() {
+          const tf = await import('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.fesm.min.js');
+          const [filtro, objetos] = await Promise.all(
+            ['nsfwjs', 'mobilenet'].map((m) => tf.loadLayersModel(`modelos/${m}/model.json`)),
+          );
+          return { tf, filtro, objetos };
+        }
+        function lienzo(img, w, h) {
+          const cv = Object.assign(document.createElement('canvas'), { width: w, height: h });
+          const g = cv.getContext('2d');
+          // Fondo blanco para los PNG transparentes.
+          g.fillStyle = 'white';
+          g.fillRect(0, 0, w, h);
+          g.drawImage(img, 0, 0, w, h);
+          return cv;
+        }
+        // Devuelve qué tan probable es que la foto sea obscena y que muestre un mueble (de 0 a 1).
+        async function revisar(img) {
+          modelos ??= cargarModelos();
+          const { tf, filtro, objetos } = await modelos;
+          const cv = lienzo(img, 224, 224);
+          const suma = (modelo, clases, ajustar) => {
+            const p = tf.tidy(() =>
+              modelo.predict(ajustar(tf.browser.fromPixels(cv).toFloat()).expandDims()).dataSync(),
+            );
+            return clases.reduce((total, i) => total + p[i], 0);
+          };
+          return {
+            obscena: suma(filtro, OBSCENAS, (x) => x.div(255)),
+            mueble: suma(objetos, MUEBLES, (x) => x.div(127.5).sub(1)),
+          };
+        }
+        function fotoMsg(k, aviso) {
+          const p = $('fotoMsg');
+          p.classList.toggle('hide', !k);
+          p.classList.toggle('need', aviso);
+          p.textContent = k ? t(k) : '';
+          // Con data-i, el mensaje se traduce solo al cambiar el idioma.
+          if (k) p.dataset.i = k;
+          else delete p.dataset.i;
+        }
+        function quitarFoto() {
+          fotoN++;
+          URL.revokeObjectURL($('foto').src);
+          $('foto').removeAttribute('src');
+          $('foto').classList.add('hide');
+          $('fotoX').classList.add('hide');
+          fotoMsg('', false);
+        }
+        async function elegirFoto(f) {
+          quitarFoto();
+          const n = fotoN;
+          if (!FOTO_TIPOS.includes(f.type)) return fotoMsg('fotoTipo', true);
+          if (f.size > FOTO_BYTES) return fotoMsg('fotoPeso', true);
+          fotoMsg('fotoRev', false);
+          const img = await createImageBitmap(f).catch(() => null);
+          if (n !== fotoN) return;
+          if (!img) return fotoMsg('fotoTipo', true);
+          try {
+            const { obscena, mueble } = await revisar(img);
+            if (n !== fotoN) return;
+            // Se compara al revés para que un resultado inválido (NaN) también bloquee la foto.
+            if (!(obscena < OBSCENA_MIN)) return fotoMsg('fotoNo', true);
+            // Al redibujarla más chica se pierden los datos ocultos del archivo, como la ubicación.
+            const k = Math.min(1, FOTO_LADO / Math.max(img.width, img.height));
+            const cv = lienzo(img, Math.round(img.width * k), Math.round(img.height * k));
+            const blob = await new Promise((ok) => cv.toBlob(ok, 'image/jpeg', 0.9));
+            if (n !== fotoN) return;
+            $('foto').src = URL.createObjectURL(blob);
+            $('foto').classList.remove('hide');
+            $('fotoX').classList.remove('hide');
+            const reconocida = mueble >= MUEBLE_MIN;
+            fotoMsg(reconocida ? 'fotoOk' : 'fotoNoMueble', !reconocida);
+          } catch {
+            // Sin filtro no se acepta la foto. Se olvida la carga fallida para poder reintentar.
+            modelos = null;
+            if (n === fotoN) fotoMsg('fotoErr', true);
+          }
+        }
+        $('fotoB').onclick = () => $('fotoF').click();
+        $('fotoX').onclick = quitarFoto;
+        $('fotoF').onchange = (e) => {
+          const f = e.target.files[0];
+          // Se vacía para poder elegir dos veces el mismo archivo.
+          e.target.value = '';
+          if (f) elegirFoto(f);
         };
 
         /* ---------- 3D ---------- */
