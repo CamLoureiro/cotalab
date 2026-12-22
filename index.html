@@ -251,38 +251,6 @@
         background: var(--card);
         font-size: 16px;
       }
-      .ex {
-        display: flex;
-        gap: 10px;
-        overflow-x: auto;
-        padding-bottom: 4px;
-      }
-      .ex button {
-        flex: 0 0 148px;
-        background: var(--card);
-        color: var(--ink);
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 6px;
-        text-align: left;
-        cursor: pointer;
-      }
-      .ex img {
-        display: block;
-        width: 100%;
-        aspect-ratio: 3 / 2;
-        border-radius: 6px;
-        background: radial-gradient(ellipse at 50% 30%, var(--view1), var(--view2));
-      }
-      .ex b {
-        display: block;
-        margin-top: 6px;
-        font-size: 13px;
-      }
-      .ex small {
-        color: var(--muted);
-        font-size: 12px;
-      }
       #foto {
         width: 100%;
         max-height: 260px;
@@ -408,10 +376,6 @@
         </div>
         <h2 data-i="formT">Tu mueble</h2>
         <div class="types" id="types"></div>
-        <div class="f">
-          <span class="lab" data-i="exL">Ejemplos para arrancar</span>
-          <div class="ex" id="examples"></div>
-        </div>
         <div class="f">
           <span class="lab" data-i="fotoL">Foto de referencia (opcional)</span>
           <img id="foto" class="hide" data-t="fotoAlt" alt="" />
@@ -795,7 +759,8 @@
         display: grid;
         gap: 8px;
       }
-      .modal button {
+      .modal button,
+      #nueva button {
         background: var(--accb);
         color: var(--onacc);
         border: 0;
@@ -804,6 +769,27 @@
         min-height: 44px;
         font-weight: 700;
         cursor: pointer;
+      }
+      #nueva {
+        position: fixed;
+        inset: auto 16px 16px;
+        z-index: 8;
+        max-width: 520px;
+        margin: auto;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 16px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-left: 6px solid var(--acc);
+        border-radius: 14px;
+        box-shadow: 0 6px 24px rgb(0 0 0/0.25);
+      }
+      #nueva p {
+        flex: 1;
+        margin: 0;
+        font-size: 14px;
       }
     </style>
     <footer>
@@ -857,6 +843,10 @@
         <button id="mOk" data-i="mOk">Entendido</button>
       </div>
     </div>
+    <div id="nueva" class="hide" role="status">
+      <p data-i="nuevaT">Hay una versión nueva de CotaLab. Al actualizar se borran las medidas que cargaste.</p>
+      <button id="nuevaOk" data-i="nuevaOk">Actualizar</button>
+    </div>
 
     <script type="importmap">
       {
@@ -878,18 +868,6 @@
             light: 'Modo claro',
             dark: 'Modo oscuro',
             formT: 'Tu mueble',
-            exL: 'Ejemplos para arrancar',
-            ex_comedor6: 'Mesa de comedor para 6',
-            ex_escritorio: 'Escritorio',
-            ex_ratona: 'Mesa ratona',
-            ex_bar: 'Mesa alta de bar',
-            ex_sillaComedor: 'Silla de comedor',
-            ex_sillaHierro: 'Silla de hierro y madera',
-            ex_banquetaBarra: 'Banqueta de barra',
-            ex_banquetaBaja: 'Banqueta baja',
-            ex_libros: 'Estante para libros',
-            ex_flotante: 'Estante flotante',
-            ex_cocina: 'Estante de cocina',
             fotoL: 'Foto de referencia (opcional)',
             fotoB: 'Elegir foto',
             fotoX: 'Quitar',
@@ -942,6 +920,8 @@
             mP: 'Las medidas y los avisos de CotaLab son orientativos. La decisión final y la responsabilidad sobre el mueble son tuyas.',
             mAl: 'En “Avisos” vas a ver las soluciones que te propone CotaLab.',
             mOk: 'Entendido',
+            nuevaT: 'Hay una versión nueva de CotaLab. Al actualizar se borran las medidas que cargaste.',
+            nuevaOk: 'Actualizar',
             helpB: '¿Cómo se usa?',
             hT: 'Cómo se usa CotaLab',
             h1: 'Elegí el mueble: mesa, silla o estante.',
@@ -1041,18 +1021,6 @@
             light: 'Light mode',
             dark: 'Dark mode',
             formT: 'Your furniture',
-            exL: 'Examples to start from',
-            ex_comedor6: 'Dining table for 6',
-            ex_escritorio: 'Desk',
-            ex_ratona: 'Coffee table',
-            ex_bar: 'High bar table',
-            ex_sillaComedor: 'Dining chair',
-            ex_sillaHierro: 'Steel and wood chair',
-            ex_banquetaBarra: 'Bar stool',
-            ex_banquetaBaja: 'Low stool',
-            ex_libros: 'Bookshelf',
-            ex_flotante: 'Floating shelf',
-            ex_cocina: 'Kitchen shelf',
             fotoL: 'Reference photo (optional)',
             fotoB: 'Choose photo',
             fotoX: 'Remove',
@@ -1106,6 +1074,8 @@
             mP: 'CotaLab measurements and warnings are a guide. The final decision and the responsibility for the furniture are yours.',
             mAl: 'In “Warnings” you will find the solutions CotaLab suggests.',
             mOk: 'Got it',
+            nuevaT: 'There is a new version of CotaLab. Updating clears the measurements you entered.',
+            nuevaOk: 'Update',
             helpB: 'How to use',
             hT: 'How to use CotaLab',
             h1: 'Pick the furniture: table, chair or shelf.',
@@ -1224,95 +1194,6 @@
             icon: '<path d="M3 2v18M3 9h24M8 9v6l-5 0"/>',
           },
         };
-        // Ejemplos de la galería: medidas generales que después se pueden cambiar.
-        const EX = {
-          mesa: [
-            {
-              id: 'comedor6',
-              dims: { w: 1600, h: 750, d: 900 },
-              str: 'hierro',
-              sur: 'maciza',
-              feat: 'bastidor',
-              use: 'comedor',
-            },
-            {
-              id: 'escritorio',
-              dims: { w: 1200, h: 750, d: 600 },
-              str: 'hierro',
-              sur: 'maciza',
-              feat: 'bastidor',
-              use: 'escritorio',
-            },
-            {
-              id: 'ratona',
-              dims: { w: 1000, h: 400, d: 500 },
-              str: 'maciza',
-              sur: 'maciza',
-              feat: 'bastidor',
-              use: 'ratona',
-            },
-            {
-              id: 'bar',
-              dims: { w: 1200, h: 1050, d: 600 },
-              str: 'hierro',
-              sur: 'maciza',
-              feat: 'bastidor',
-              use: 'bar',
-            },
-          ],
-          silla: [
-            {
-              id: 'sillaComedor',
-              dims: { sw: 450, sh: 450, sd: 420, th: 900 },
-              str: 'maciza',
-              sur: 'maciza',
-              feat: 'conresp',
-              use: 'comedor',
-            },
-            {
-              id: 'sillaHierro',
-              dims: { sw: 450, sh: 450, sd: 420, th: 850 },
-              str: 'hierro',
-              sur: 'maciza',
-              feat: 'conresp',
-              use: 'comedor',
-            },
-            {
-              id: 'banquetaBarra',
-              dims: { sw: 400, sh: 750, sd: 380 },
-              str: 'hierro',
-              sur: 'maciza',
-              feat: 'sinresp',
-              use: 'barra',
-            },
-            {
-              id: 'banquetaBaja',
-              dims: { sw: 400, sh: 450, sd: 350 },
-              str: 'maciza',
-              sur: 'maciza',
-              feat: 'sinresp',
-              use: 'comedor',
-            },
-          ],
-          estante: [
-            { id: 'libros', dims: { w: 800, d: 250 }, str: 'maciza', sur: 'maciza', feat: 'mensulas', use: 'libros' },
-            {
-              id: 'flotante',
-              dims: { w: 600, d: 200 },
-              str: 'maciza',
-              sur: 'maciza',
-              feat: 'flotante',
-              use: 'objetos',
-            },
-            { id: 'cocina', dims: { w: 900, d: 300 }, str: 'hierro', sur: 'maciza', feat: 'mensulas', use: 'cocina' },
-          ],
-        };
-        // Carga un ejemplo en el formulario.
-        function applyEx(type, e) {
-          Object.assign(S, { type, str: e.str, sur: e.sur, feat: e.feat, use: e.use, thick: null });
-          S.col = { str: null, sur: null };
-          S.user[type] = { ...e.dims };
-        }
         const RANGE = {
           mesa: { w: [200, 4000], d: [200, 1300], h: [250, 2000] },
           silla: { sh: [300, 1500], sw: [300, 700], sd: [300, 700], th: [500, 1500] },
@@ -1554,15 +1435,6 @@
                 `<button data-v="${k}" class="${k === S.type ? 'on' : ''}"><svg viewBox="0 0 30 22">${TYPES[k].icon}</svg>${esc(t(k))}</button>`,
             )
             .join('');
-          $('examples').innerHTML = EX[S.type]
-            .map(
-              (e) =>
-                `<button data-x="${e.id}"><img alt="" data-img="${e.id}" /><b>${esc(t('ex_' + e.id))}</b><small>${T.dims
-                  .filter((k) => e.dims[k])
-                  .map((k) => fmt(e.dims[k]))
-                  .join(' × ')} ${S.unit}</small></button>`,
-            )
-            .join('');
           opts($('use'), T.uses, S.use, true);
           opts($('feat'), T.feats, S.feat);
           opts($('str'), STRS, S.str);
@@ -1612,7 +1484,6 @@
             document.querySelectorAll(`#${g} button`).forEach((b) => b.classList.toggle('on', b.dataset.v === S[g])),
           );
           update();
-          drawThumbs();
         }
 
         function update() {
@@ -1715,17 +1586,6 @@
           buildForm();
           fit();
         });
-        $('examples').addEventListener('click', (ev) => {
-          const b = ev.target.closest('button');
-          if (!b) return;
-          applyEx(
-            S.type,
-            EX[S.type].find((e) => e.id === b.dataset.x),
-          );
-          gtag('event', 'ejemplo_elegido', { ejemplo: b.dataset.x });
-          buildForm();
-          fit();
-        });
         $('use').onchange = (e) => {
           S.use = e.target.value;
           update();
@@ -1823,6 +1683,21 @@
             localStorage.setItem('cotalab-help', '1');
           } catch {}
         };
+
+        /* ---------- Versión nueva ---------- */
+        // Compara la fecha de la web publicada con la de la página abierta. Sin conexión no avisa nada.
+        async function buscarVersion() {
+          if (document.hidden) return;
+          try {
+            const r = await fetch(location.href, { method: 'HEAD', cache: 'no-store' });
+            const publicada = Date.parse(r.headers.get('last-modified'));
+            if (r.ok && publicada > Date.parse(document.lastModified)) $('nueva').classList.remove('hide');
+          } catch {}
+        }
+        document.addEventListener('visibilitychange', buscarVersion);
+        window.addEventListener('focus', buscarVersion);
+        $('nuevaOk').onclick = () => location.reload();
+        buscarVersion();
 
         /* ---------- Foto de referencia ---------- */
         // La foto se revisa y se muestra en el navegador: nunca se envía ni se guarda.
@@ -2134,46 +2009,10 @@
             fit();
           }
         }
-        const thumbs = {};
-        function drawThumbs() {
-          const key = S.type + '-' + S.theme;
-          if (!thumbs[key]) {
-            const saved = structuredClone(S),
-              pos = camera.position.clone(),
-              target = controls.target.clone();
-            const cv = document.createElement('canvas');
-            cv.width = 300;
-            cv.height = 200;
-            const g = cv.getContext('2d');
-            thumbs[key] = {};
-            for (const e of EX[S.type]) {
-              applyEx(S.type, e);
-              S.wood = 'pino';
-              draw(calc().D);
-              const { pos: p, ctr } = viewPos('iso');
-              camera.position.copy(p);
-              camera.lookAt(ctr);
-              renderer.render(scene, camera);
-              // Recorte 3:2 del centro del render, con fondo transparente (el fondo lo pone el CSS)
-              g.clearRect(0, 0, 300, 200);
-              const src = renderer.domElement,
-                h = Math.min(src.height, (src.width * 2) / 3),
-                w = (h * 3) / 2;
-              g.drawImage(src, (src.width - w) / 2, (src.height - h) / 2, w, h, 0, 0, 300, 200);
-              thumbs[key][e.id] = cv.toDataURL();
-            }
-            Object.assign(S, saved);
-            draw(calc().D);
-            camera.position.copy(pos);
-            controls.target.copy(target);
-            camera.lookAt(target);
-            renderer.render(scene, camera);
-          }
-          document.querySelectorAll('[data-img]').forEach((i) => (i.src = thumbs[key][i.dataset.img]));
-        }
         let camAnim = null;
         // Lleva la cámara a una vista: 3D, de costado o desde abajo. Sin "suave", salta directo.
-        function viewPos(view) {
+        function fit(view = 'iso', suave = false) {
+          if (!model) return;
           const bb = new THREE.Box3().setFromObject(model),
             s = bb.getSize(new THREE.Vector3()),
             ctr = bb.getCenter(new THREE.Vector3());
@@ -2184,11 +2023,6 @@
               : view === 'low'
                 ? new THREE.Vector3(ctr.x + R * 0.9, 4, ctr.z + R * 1.2)
                 : new THREE.Vector3(ctr.x + R * 1.1, ctr.y + R * 0.75, ctr.z + R * 1.35);
-          return { pos, ctr };
-        }
-        function fit(view = 'iso', suave = false) {
-          if (!model) return;
-          const { pos, ctr } = viewPos(view);
           if (!suave) {
             camera.position.copy(pos);
             controls.target.copy(ctr);
