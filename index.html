@@ -96,6 +96,14 @@
         /* sin localStorage: no se puede leer la marca */
       }
       const GA_ID = 'G-WZ2HZ4ENPH';
+      // Idioma guardado de otra visita; si no hay, CotaLab abre en español.
+      function idioma() {
+        try {
+          return JSON.parse(localStorage.getItem('cotalab'))?.lang || 'es';
+        } catch {
+          return 'es';
+        }
+      }
       function medir() {
         if (midiendo || soyYo || location.hostname !== 'camloureiro.github.io') return;
         midiendo = true;
@@ -107,6 +115,7 @@
         s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
         document.head.append(s);
         gtag('js', new Date());
+        gtag('set', { idioma_web: idioma() }); // va con todos los eventos
         gtag('config', GA_ID, { allow_google_signals: false, allow_ad_personalization_signals: false });
       }
       function noMedir() {
@@ -126,7 +135,13 @@
       } catch {}
       if (cookies === 'si') medir();
       // Para el aviso, que está en el script principal.
-      window.permiso = { medir, noMedir, preguntar: !soyYo && cookies !== 'si' && cookies !== 'no', soyYo };
+      window.permiso = {
+        activo: () => midiendo,
+        medir,
+        noMedir,
+        preguntar: !soyYo && cookies !== 'si' && cookies !== 'no',
+        soyYo,
+      };
     </script>
   </head>
   <body>
@@ -1331,6 +1346,7 @@
           seen: false,
           need: true,
           rendered: false,
+          inicio: false,
         };
         // Solo se recuerdan idioma, unidades y modo; cada visita arranca con el formulario vacío.
         try {
@@ -1733,6 +1749,11 @@
           box.addEventListener('input', (e) => {
             const k = e.target.dataset.k;
             if (!k) return;
+            // Una vez por visita y sin enviar la medida: solo que alguien empezó a cargar (SCRUM-171).
+            if (!S.inicio && window.permiso.activo()) {
+              S.inicio = true;
+              gtag('event', 'medidas_iniciadas', { mueble: S.type });
+            }
             const v = e.target.value.trim(),
               u = (S.user[S.type] ||= {});
             if (v === '' || isNaN(+v)) delete u[k];
@@ -1744,6 +1765,10 @@
         $('lang').onclick = (e) => {
           const b = e.target.closest('button');
           if (b) {
+            if (b.dataset.v !== S.lang) {
+              gtag('set', { idioma_web: b.dataset.v });
+              gtag('event', 'cambio_idioma', { idioma_web: b.dataset.v });
+            }
             S.lang = b.dataset.v;
             buildForm();
           }
@@ -1764,6 +1789,7 @@
         };
         $('mOk').onclick = () => $('modal').classList.add('hide');
         document.querySelector('footer>a').addEventListener('click', () => gtag('event', 'clic_feedback'));
+        window.addEventListener('appinstalled', () => gtag('event', 'app_instalada'));
         $('helpBtn').onclick = () => {
           $('help').classList.remove('hide');
           $('hOk').focus();
