@@ -76,11 +76,14 @@
       }
     </style>
     <script>
-      // Google Analytics solo en la web publicada, para no contar pruebas ni borradores.
+      // Google Analytics: se carga solo si la persona aceptó las cookies (SCRUM-169),
+      // y solo en la web publicada, para no contar pruebas ni borradores.
       window.dataLayer = window.dataLayer || [];
       // gtag queda en window para que el script principal lo use como global.
+      // Sin permiso no guarda ningún evento.
+      let midiendo = false;
       window.gtag = function () {
-        dataLayer.push(arguments);
+        if (midiendo) dataLayer.push(arguments);
       };
       // "Modo yo": ?yo=1 marca este navegador para que las visitas de Camila no cuenten; ?yo=0 lo desmarca.
       let soyYo = false;
@@ -90,16 +93,40 @@
         if (yo === '0') localStorage.removeItem('yo');
         soyYo = localStorage.getItem('yo') === '1';
       } catch {
-        /* sin localStorage: se mide normal */
+        /* sin localStorage: no se puede leer la marca */
       }
-      if (location.hostname === 'camloureiro.github.io' && !soyYo) {
+      const GA_ID = 'G-WZ2HZ4ENPH';
+      function medir() {
+        if (midiendo || soyYo || location.hostname !== 'camloureiro.github.io') return;
+        midiendo = true;
+        window['ga-disable-' + GA_ID] = false;
+        if (document.getElementById('ga-script')) return; // ya se había cargado en esta visita
         const s = document.createElement('script');
+        s.id = 'ga-script';
         s.async = true;
-        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-WZ2HZ4ENPH';
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
         document.head.append(s);
         gtag('js', new Date());
-        gtag('config', 'G-WZ2HZ4ENPH', { allow_google_signals: false, allow_ad_personalization_signals: false });
+        gtag('config', GA_ID, { allow_google_signals: false, allow_ad_personalization_signals: false });
       }
+      function noMedir() {
+        midiendo = false;
+        window['ga-disable-' + GA_ID] = true;
+        // Borra las cookies de Analytics (las del portfolio también: es el mismo sitio)
+        for (const c of document.cookie.split('; ')) {
+          const n = c.split('=')[0];
+          if (!n.startsWith('_ga')) continue;
+          for (const d of ['', '; domain=' + location.hostname]) document.cookie = n + '=; max-age=0; path=/' + d;
+        }
+      }
+      // La respuesta ('si' / 'no') se comparte con el portfolio, que está en el mismo sitio.
+      let cookies = null;
+      try {
+        cookies = localStorage.getItem('cookies');
+      } catch {}
+      if (cookies === 'si') medir();
+      // Para el aviso, que está en el script principal.
+      window.permiso = { medir, noMedir, preguntar: !soyYo && cookies !== 'si' && cookies !== 'no', soyYo };
     </script>
   </head>
   <body>
@@ -729,6 +756,51 @@
       footer p a {
         color: inherit;
       }
+      #ckB {
+        margin-left: 8px;
+        padding: 0;
+        border: 0;
+        background: none;
+        text-decoration: underline;
+        cursor: pointer;
+      }
+      /* Aviso de cookies: barra fija abajo, por debajo de los carteles (.modal y #nueva) */
+      #ck {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 7;
+        padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+        background: var(--card);
+        border-top: 1px solid var(--line);
+        box-shadow: 0 -4px 16px rgb(0 0 0/0.12);
+      }
+      #ck > div {
+        max-width: 1240px;
+        margin: auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 24px;
+      }
+      #ck p {
+        flex: 1 1 320px;
+        margin: 0;
+        font-size: 15px;
+      }
+      #ck span {
+        flex: 0 1 260px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      @media (max-width: 640px) {
+        #ck span {
+          flex-basis: 100%;
+        }
+      }
+      body {
+        padding-bottom: var(--ck-h, 0);
+      }
       .modal {
         position: fixed;
         inset: 0;
@@ -761,6 +833,7 @@
         gap: 8px;
       }
       .modal button,
+      #ck button,
       #nueva button {
         background: var(--accb);
         color: var(--onacc);
@@ -773,7 +846,7 @@
       }
       #nueva {
         position: fixed;
-        inset: auto 16px 16px;
+        inset: auto 16px calc(16px + var(--ck-h, 0px));
         z-index: 8;
         max-width: 520px;
         margin: auto;
@@ -800,13 +873,24 @@
       <p data-i="fbNote">Contanos qué te pareció. Te lleva menos de 2 minutos.</p>
       <p>
         <span data-i="priv"
-          >Usamos Google Analytics y cookies para saber cómo se usa CotaLab. No guardamos datos personales.</span
+          >Si aceptás, usamos Google Analytics y cookies para saber cómo se usa CotaLab. No guardamos datos
+          personales.</span
         >
         <a href="https://www.google.com/policies/privacy/partners/" target="_blank" rel="noopener" data-i="privL"
           >Cómo usa Google estos datos</a
         >
+        <button type="button" id="ckB">Cookies</button>
       </p>
     </footer>
+    <div id="ck" class="hide" role="region" aria-labelledby="ckT" tabindex="-1">
+      <div>
+        <p id="ckT" data-i="ckT">Usamos cookies de Google Analytics para saber cómo se usa CotaLab. ¿Te parece bien?</p>
+        <span
+          ><button type="button" data-ck="no" data-i="ckNo">Rechazar</button
+          ><button type="button" data-ck="si" data-i="ckSi">Aceptar</button></span
+        >
+      </div>
+    </div>
     <div id="help" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="hT">
       <div>
         <h3 id="hT" data-i="hT">Cómo se usa CotaLab</h3>
@@ -915,7 +999,10 @@
             cutNote: 'Medidas orientativas, con cortes a 90°. Revisalas con la maderera o el herrero antes de cortar.',
             fb: 'Comentarios / Feedback',
             fbNote: 'Contanos qué te pareció. Te lleva menos de 2 minutos.',
-            priv: 'Usamos Google Analytics y cookies para saber cómo se usa CotaLab. No guardamos datos personales.',
+            ckT: 'Usamos cookies de Google Analytics para saber cómo se usa CotaLab. ¿Te parece bien?',
+            ckNo: 'Rechazar',
+            ckSi: 'Aceptar',
+            priv: 'Si aceptás, usamos Google Analytics y cookies para saber cómo se usa CotaLab. No guardamos datos personales.',
             privL: 'Cómo usa Google estos datos',
             mT: 'Antes de construir',
             mP: 'Las medidas y los avisos de CotaLab son orientativos. La decisión final y la responsabilidad sobre el mueble son tuyas.',
@@ -1069,7 +1156,10 @@
               'Approximate sizes, with 90° cuts. Check them with the timber yard or the metalworker before cutting.',
             fb: 'Comments / Feedback',
             fbNote: 'Tell us what you think. It takes less than 2 minutes.',
-            priv: 'We use Google Analytics and cookies to see how CotaLab is used. We do not store personal data.',
+            ckT: 'We use Google Analytics cookies to see how CotaLab is used. Is that OK with you?',
+            ckNo: 'Reject',
+            ckSi: 'Accept',
+            priv: 'If you accept, we use Google Analytics and cookies to see how CotaLab is used. We do not store personal data.',
             privL: 'How Google uses this data',
             mT: 'Before you build',
             mP: 'CotaLab measurements and warnings are a guide. The final decision and the responsibility for the furniture are yours.',
@@ -1684,6 +1774,33 @@
             localStorage.setItem('cotalab-help', '1');
           } catch {}
         };
+
+        /* ---------- Aviso de cookies ---------- */
+        // Guarda el alto de la barra, para que no tape el final de la página ni el aviso de versión nueva.
+        new ResizeObserver(() =>
+          document.documentElement.style.setProperty('--ck-h', $('ck').offsetHeight + 'px'),
+        ).observe($('ck'));
+        let ckFoco = false; // se abrió desde el footer: al cerrar, el foco vuelve ahí
+        $('ck').addEventListener('click', (e) => {
+          const v = e.target.dataset.ck;
+          if (!v) return;
+          try {
+            localStorage.setItem('cookies', v);
+          } catch {}
+          if (v === 'si') window.permiso.medir();
+          else window.permiso.noMedir();
+          $('ck').classList.add('hide');
+          if (ckFoco) $('ckB').focus({ preventScroll: true });
+          ckFoco = false;
+        });
+        $('ckB').onclick = () => {
+          ckFoco = true;
+          $('ck').classList.remove('hide');
+          $('ck').focus({ preventScroll: true });
+        };
+        // En "modo yo" no se mide: no hay nada que elegir.
+        $('ckB').classList.toggle('hide', window.permiso.soyYo);
+        $('ck').classList.toggle('hide', !window.permiso.preguntar);
 
         /* ---------- Versión nueva ---------- */
         // Compara la fecha de la web publicada con la de la página abierta. Sin conexión no avisa nada.
