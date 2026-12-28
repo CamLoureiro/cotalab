@@ -50,6 +50,9 @@
           sans-serif;
         overflow-x: clip;
       }
+      .espera body {
+        visibility: hidden;
+      }
       h1,
       h2,
       h3 {
@@ -96,13 +99,20 @@
         /* sin localStorage: no se puede leer la marca */
       }
       const GA_ID = 'G-WZ2HZ4ENPH';
-      // Idioma guardado de otra visita; si no hay, CotaLab abre en español.
+      // Idioma guardado de otra visita; si no hay, el del navegador: español o, si es otro, inglés (SCRUM-173).
       function idioma() {
+        let l;
         try {
-          return JSON.parse(localStorage.getItem('cotalab'))?.lang || 'es';
-        } catch {
-          return 'es';
-        }
+          l = JSON.parse(localStorage.getItem('cotalab'))?.lang;
+        } catch {}
+        return l || (/^es\b/i.test(navigator.language) ? 'es' : 'en');
+      }
+      // Los textos del HTML están en español: en inglés se espera a la traducción para que no parpadee.
+      document.documentElement.lang = idioma();
+      if (idioma() === 'en') {
+        document.documentElement.classList.add('espera');
+        // Si algo tarda o falla, se muestra igual.
+        setTimeout(() => document.documentElement.classList.remove('espera'), 3000);
       }
       function medir() {
         if (midiendo || soyYo || location.hostname !== 'camloureiro.github.io') return;
@@ -1327,7 +1337,7 @@
         };
 
         const S = {
-          lang: 'es',
+          lang: document.documentElement.lang, // lo elige el script del <head>
           unit: 'mm',
           theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
           type: 'mesa',
@@ -1586,6 +1596,7 @@
             e.setAttribute('aria-label', e.title);
           });
           document.documentElement.lang = S.lang;
+          document.documentElement.classList.remove('espera');
           document.documentElement.dataset.theme = S.theme;
           ['lang', 'unit', 'theme'].forEach((g) =>
             document.querySelectorAll(`#${g} button`).forEach((b) => b.classList.toggle('on', b.dataset.v === S[g])),
